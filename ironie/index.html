@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ARC Ironie</title>
+<meta name="description" content="Plan gegen Realität. Schreib auf, was du vorhattest und was passiert ist — ARC Ironie macht eine Karte daraus.">
+<meta property="og:title" content="ARC Ironie — Plan vs. Realität">
+<meta property="og:description" content="Was du vorhattest. Was passiert ist. Eine Karte.">
+<link rel="icon" href="/icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#FAFAF8;--bg2:#F0EFEB;--border:#E0E0D8;--text:#1A1A1A;--text2:#5A5A58;--text3:#9A9A98;--red:#B5271E;--card:#fff;
+--font:-apple-system,BlinkMacSystemFont,'Helvetica Neue','Segoe UI',sans-serif;--mono:'SF Mono','Fira Code','Courier New',monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0E0E0D;--bg2:#1A1A18;--border:#2C2C2A;--text:#F4F2EC;--text2:#A5A5A0;--text3:#6F6E69;--red:#D9472F;--card:#141413}}
+html{background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{max-width:560px;margin:0 auto;padding:0 16px 80px}
+header{display:flex;align-items:center;gap:12px;padding:18px 0}
+header .dash{width:24px;height:2px;background:var(--red)}
+header span{font:700 11px var(--mono);letter-spacing:.24em;color:var(--text3)}
+h1{font-size:clamp(44px,12vw,72px);font-weight:900;letter-spacing:-.05em;line-height:.92;margin:28px 0 12px}
+h1 em{font-style:normal;color:var(--red)}
+.lead{color:var(--text2);font-size:16px;line-height:1.5;margin-bottom:28px}
+label{display:block;font:700 11px var(--mono);letter-spacing:.2em;color:var(--text3);margin:18px 0 8px}
+textarea{width:100%;min-height:76px;resize:vertical;font:600 18px/1.35 var(--font);color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;outline:none}
+textarea:focus{border-color:var(--red)}
+.row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{flex:1;min-height:50px;border-radius:26px;border:1.5px solid var(--red);background:var(--red);color:#fff;font:700 16px var(--font);cursor:pointer;padding:0 18px}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--border)}
+.btn:disabled{opacity:.4}
+.preview{margin-top:24px}
+.preview canvas{width:100%;border-radius:8px;border:1px solid var(--border);display:block}
+.list{margin-top:36px}
+.item{border-top:1px solid var(--border);padding:14px 0;display:grid;gap:4px;cursor:pointer}
+.item .p{color:var(--text3);font-size:14px;text-decoration:line-through;text-decoration-color:var(--red)}
+.item .r{font-weight:800;font-size:17px;letter-spacing:-.01em}
+.item .d{font:11px var(--mono);color:var(--text3);letter-spacing:.1em}
+.score{font:700 11px var(--mono);letter-spacing:.2em;color:var(--red);margin-top:8px}
+.empty{color:var(--text3);font-size:14px;padding:14px 0;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+<header><span class="dash"></span><span>ARC IRONIE</span></header>
+<h1>Plan.<br><em>Realität.</em></h1>
+<p class="lead">Schreib auf, was du vorhattest — und was dann wirklich passiert ist. Lachen ist billiger als Grübeln.</p>
+
+<label for="plan">— DER PLAN</label>
+<textarea id="plan" maxlength="120" placeholder="z. B. Heute Abend gehe ich in den Club."></textarea>
+<label for="real">— DIE REALITÄT</label>
+<textarea id="real" maxlength="120" placeholder="z. B. Ausweis zuhause vergessen."></textarea>
+
+<div class="row">
+  <button class="btn" id="make">Karte machen</button>
+</div>
+
+<div class="preview" id="preview" hidden>
+  <canvas id="cv" width="1080" height="1350"></canvas>
+  <div class="row">
+    <button class="btn" id="share">↗ Teilen</button>
+    <button class="btn ghost" id="save">Speichern</button>
+  </div>
+</div>
+
+<div class="list">
+  <label>— DEINE SAMMLUNG <span class="score" id="score"></span></label>
+  <div id="items"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'arc-ironie';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+const store = a => { try { localStorage.setItem(KEY, JSON.stringify(a.slice(0, 200))); } catch (e) {} };
+const VERDICTS = ['Läuft.', 'Wie geplant. Fast.', 'Plot Twist.', 'Klassiker.', 'Das Leben so: nein.', 'Respekt fürs Versuchen.', 'Nächstes Mal dann.', 'Charakterbildend.'];
+const dark = () => matchMedia('(prefers-color-scheme: dark)').matches;
+
+function wrap(ctx, text, maxW) {
+  const words = text.split(/\s+/), lines = []; let line = '';
+  for (const w of words) {
+    const t = line ? line + ' ' + w : w;
+    if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function draw(plan, real, verdict) {
+  const c = $('cv'), x = c.getContext('2d'), W = c.width, H = c.height, P = 90;
+  const bg = '#0E0E0D', ink = '#F4F2EC', dim = '#6F6E69', red = '#D9472F';
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  x.fillStyle = red; x.fillRect(P, 120, 70, 6);
+  x.fillStyle = dim; x.font = '700 30px ui-monospace, Menlo, monospace';
+  x.fillText('ARC IRONIE', P + 96, 133);
+  // plan, struck through
+  x.font = '700 30px ui-monospace, Menlo, monospace'; x.fillStyle = dim; x.fillText('DER PLAN', P, 280);
+  x.font = '600 56px -apple-system, Helvetica, sans-serif'; x.fillStyle = dim;
+  let y = 360;
+  for (const l of wrap(x, plan, W - 2 * P)) {
+    x.fillText(l, P, y);
+    const w = x.measureText(l).width;
+    x.fillStyle = red; x.fillRect(P - 6, y - 20, w + 12, 6); x.fillStyle = dim;
+    y += 72;
+  }
+  // reality, big
+  y += 60;
+  x.font = '700 30px ui-monospace, Menlo, monospace'; x.fillStyle = red; x.fillText('DIE REALITÄT', P, y); y += 90;
+  x.font = '900 84px -apple-system, Helvetica, sans-serif'; x.fillStyle = ink;
+  for (const l of wrap(x, real, W - 2 * P)) { x.fillText(l, P, y); y += 96; }
+  // verdict + footer
+  x.font = '700 40px ui-monospace, Menlo, monospace'; x.fillStyle = red;
+  x.fillText('→ ' + verdict.toUpperCase(), P, H - 190);
+  x.font = '600 28px ui-monospace, Menlo, monospace'; x.fillStyle = dim;
+  x.fillText('architect-dna.ch/ironie', P, H - 100);
+}
+
+let current = null;
+$('make').onclick = () => {
+  const plan = $('plan').value.trim(), real = $('real').value.trim();
+  if (!plan || !real) { (plan ? $('real') : $('plan')).focus(); return; }
+  const verdict = VERDICTS[Math.floor(Math.random() * VERDICTS.length)];
+  current = { plan, real, verdict, at: Date.now() };
+  draw(plan, real, verdict);
+  $('preview').hidden = false;
+  const a = load(); a.unshift(current); store(a); render();
+  $('plan').value = ''; $('real').value = '';
+  $('preview').scrollIntoView({ behavior: 'smooth' });
+};
+
+function blob() { return new Promise(r => $('cv').toBlob(r, 'image/png')); }
+$('share').onclick = async () => {
+  const b = await blob(), f = new File([b], 'arc-ironie.png', { type: 'image/png' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [f] })) return await navigator.share({ files: [f], text: 'Plan vs. Realität — architect-dna.ch/ironie' });
+  } catch (e) { return; }
+  $('save').click();
+};
+$('save').onclick = async () => {
+  const b = await blob(), u = URL.createObjectURL(b), a = document.createElement('a');
+  a.href = u; a.download = 'arc-ironie.png'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+};
+
+function render() {
+  const a = load(), box = $('items'); box.textContent = '';
+  $('score').textContent = a.length ? '· ' + a.length + (a.length === 1 ? ' PLOT TWIST' : ' PLOT TWISTS') : '';
+  if (!a.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Noch nichts. Das Leben liefert bestimmt bald.'; box.append(e); return; }
+  for (const it of a) {
+    const d = document.createElement('div'); d.className = 'item';
+    const p = document.createElement('div'); p.className = 'p'; p.textContent = it.plan;
+    const r = document.createElement('div'); r.className = 'r'; r.textContent = it.real;
+    const t = document.createElement('div'); t.className = 'd';
+    t.textContent = new Date(it.at).toLocaleDateString('de-CH', { day: 'numeric', month: 'short' }) + ' · ' + it.verdict.toUpperCase();
+    d.append(p, r, t);
+    d.onclick = () => { current = it; draw(it.plan, it.real, it.verdict); $('preview').hidden = false; $('preview').scrollIntoView({ behavior: 'smooth' }); };
+    box.append(d);
+  }
+}
+render();
+</script>
+</body>
+</html>
