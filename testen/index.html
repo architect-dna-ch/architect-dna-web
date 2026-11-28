@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gratis testen — Architect-DNA</title>
+<meta name="description" content="Gratis Apps aus Bern: ARC One, ARC-DNA, ARC Sign, ARC Pulse, Lernkit. Keine Werbung, kein Konto. Einfach testen.">
+<meta property="og:title" content="Gratis testen — Architect-DNA">
+<meta property="og:description" content="Gratis Apps. Keine Werbung, kein Konto. Einfach testen und sagen, was nervt.">
+<meta property="og:image" content="https://architect-dna.ch/banner.png">
+<link rel="icon" href="/icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#FAFAF8;--bg2:#F0EFEB;--border:#E0E0D8;--text:#1A1A1A;--text2:#5A5A58;--text3:#9A9A98;--red:#B5271E;--card:#fff;
+--font:-apple-system,BlinkMacSystemFont,'Helvetica Neue','Segoe UI',sans-serif;--mono:'SF Mono','Fira Code','Courier New',monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0E0E0D;--bg2:#1A1A18;--border:#2C2C2A;--text:#F4F2EC;--text2:#A5A5A0;--text3:#6F6E69;--red:#D9472F;--card:#141413}}
+html{background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{max-width:820px;margin:0 auto;padding:0 16px 80px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:14px 0;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px)}
+header a{color:var(--text);text-decoration:none;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+header .dash{width:24px;height:2px;background:var(--red)}
+h1{font-size:clamp(40px,9vw,76px);font-weight:900;letter-spacing:-.05em;line-height:.95;margin:48px 0 16px}
+h1 em{font-style:normal;color:var(--red)}
+.lead{font-size:18px;color:var(--text2);line-height:1.5;max-width:560px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 40px}
+.facts span{font:700 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--border);border-radius:20px;padding:8px 13px;color:var(--text2)}
+.label{font:700 11px var(--mono);letter-spacing:.24em;color:var(--text3);margin:40px 0 14px;display:flex;align-items:center;gap:12px}
+.label::before{content:"";width:24px;height:2px;background:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.app{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.app .ic{font-size:28px}
+.app h3{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.app p{color:var(--text2);font-size:15px;line-height:1.45;flex:1}
+.app .k{font:700 10px var(--mono);letter-spacing:.14em;color:var(--text3);text-transform:uppercase}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:24px;font:700 15px var(--font);text-decoration:none;border:1.5px solid var(--red);background:var(--red);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--border)}
+.steps{counter-reset:s;list-style:none;display:grid;gap:10px}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px 14px 52px;position:relative;color:var(--text2);line-height:1.45}
+.steps li::before{content:counter(s);position:absolute;left:16px;top:13px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font:700 13px var(--mono);display:grid;place-items:center}
+.steps b{color:var(--text)}
+.tester{background:var(--bg2);border-radius:8px;padding:24px;margin-top:12px}
+.tester h2{font-size:28px;font-weight:900;letter-spacing:-.04em;margin-bottom:8px}
+.tester p{color:var(--text2);line-height:1.5;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+footer{margin-top:56px;color:var(--text3);font:12px var(--mono);letter-spacing:.06em}
+footer a{color:var(--text2)}
+</style>
+</head>
+<body>
+<header><span class="dash"></span><a href="/">Architect-DNA</a></header>
+
+<h1>Gratis.<br><em>Testen.</em></h1>
+<p class="lead">Apps, die ich für mich selbst gebaut habe und jetzt verschenke. Keine Werbung, kein Konto, keine Daten an Dritte. Probier sie aus und sag mir, was nervt — ich repariere es.</p>
+<div class="facts"><span>100 % gratis</span><span>Kein Konto</span><span>Keine Werbung</span><span>Aus Bern</span></div>
+
+<div class="label">ANDROID-APPS</div>
+<div class="grid">
+  <div class="app">
+    <div class="ic">◐</div><h3>ARC One</h3>
+    <div class="k">Startbildschirm · Fokus</div>
+    <p>Ein Ziel statt hundert Apps. Fragt «Wozu?», bevor du in Instagram & Co. versinkst. Sprachbefehle offline, Siesta, Atmen, Rundentimer.</p>
+    <a class="btn" data-apk="ARC-One.apk" href="https://github.com/architect-dna-ch/arc-releases/releases">↓ APK laden</a>
+  </div>
+  <div class="app">
+    <div class="ic">🔊</div><h3>ARC-DNA</h3>
+    <div class="k">Musik · Handy ↔ Tablet</div>
+    <p>Plattenspieler-Player für YouTube Music & Co. Handy steuert das Tablet, Song per Wisch rüberschieben, beide Räume synchron.</p>
+    <a class="btn" data-apk="ARC-DNA-Home.apk" href="https://github.com/architect-dna-ch/arc-releases/releases">↓ APK laden</a>
+  </div>
+</div>
+
+<div class="label">IM BROWSER — NICHTS INSTALLIEREN</div>
+<div class="grid">
+  <div class="app"><div class="ic">✍︎</div><h3>ARC Sign</h3><div class="k">PDF unterschreiben</div>
+    <p>PDF öffnen, unterschreiben, Stempel setzen, teilen. Alles im Browser, die Datei verlässt dein Handy nicht.</p>
+    <a class="btn ghost" href="/sign">Öffnen →</a></div>
+  <div class="app"><div class="ic">✦</div><h3>ARC Pulse</h3><div class="k">Party · Eisbrecher</div>
+    <p>Alle scannen einen QR-Code, alle paar Minuten bekommen kleine Gruppen dieselbe Mission. Leute lernen sich kennen.</p>
+    <a class="btn ghost" href="/pulse">Öffnen →</a></div>
+  <div class="app"><div class="ic">✎</div><h3>Lernkit</h3><div class="k">Schule · Lehre</div>
+    <p>Notenrechner, Fokus-Timer und Prüfungsplaner. Für Schüler und Lernende.</p>
+    <a class="btn ghost" href="/lernkit">Öffnen →</a></div>
+</div>
+
+<div class="label">ANDROID-APP INSTALLIEREN</div>
+<ol class="steps">
+  <li><b>«APK laden»</b> tippen und die Datei öffnen.</li>
+  <li>Android fragt nach <b>«Unbekannte Apps installieren»</b> → für den Browser erlauben.</li>
+  <li><b>Installieren.</b> Falls Play Protect warnt: «Trotzdem installieren». Die App kommt nicht aus dem Play Store — darum die Warnung.</li>
+  <li>Fertig. Updates holt sich die App danach selbst.</li>
+</ol>
+
+<div class="tester">
+  <h2>Tester werden.</h2>
+  <p>Für den Play Store brauche ich Leute, die die Apps zwei Wochen lang benutzen. Du bekommst Updates zuerst, und was dich stört, wird geändert.</p>
+  <div class="row">
+    <a class="btn" href="mailto:systems@architect-dna.ch?subject=Tester%20werden&body=Hoi%2C%20ich%20will%20testen.%0A%0AHandy%20(Marke%2FModell)%3A%20%0AWelche%20App%3A%20">Ich teste mit</a>
+    <button class="btn ghost" id="share">↗ Weitersagen</button>
+  </div>
+</div>
+
+<footer>architect-dna.ch · <a href="/privacy">Datenschutz</a></footer>
+
+<script>
+// newest APK per app from the public mirror (its releases hold both apps, so "latest" alone isn't enough)
+fetch('https://api.github.com/repos/architect-dna-ch/arc-releases/releases?per_page=40')
+  .then(r => r.ok ? r.json() : [])
+  .then(rel => {
+    document.querySelectorAll('[data-apk]').forEach(a => {
+      const name = a.dataset.apk;
+      for (const r of rel) {
+        const as = (r.assets || []).find(x => x.name === name);
+        if (as) { a.href = as.browser_download_url; break; }
+      }
+    });
+  }).catch(() => {});
+document.getElementById('share').onclick = async () => {
+  const d = { title: 'Gratis Apps — Architect-DNA', text: 'Gratis Apps, keine Werbung, kein Konto. Probier mal:', url: 'https://architect-dna.ch/testen' };
+  try { if (navigator.share) return await navigator.share(d); } catch (e) { return; }
+  try { await navigator.clipboard.writeText(d.url); document.getElementById('share').textContent = '✓ Link kopiert'; } catch (e) {}
+};
+</script>
+</body>
+</html>
