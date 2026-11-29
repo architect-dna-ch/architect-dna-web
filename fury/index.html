@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>FURY</title>
+<meta name="description" content="Wut ist Treibstoff. FURY macht aus ihr Liegestütze, Boxrunden und Sprints.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='black'/><text x='50' y='78' font-size='80' text-anchor='middle' fill='%23E5FF00' font-family='Impact,sans-serif'>F</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#000;--ink:#fff;--neon:#E5FF00;--hot:#FF2A2A;--dim:#555;--card:#0D0D0D;
+--display:Impact,'Haettenschweiler','Arial Narrow Bold','Oswald',sans-serif;--mono:ui-monospace,Menlo,'Courier New',monospace}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--display);overflow-x:hidden}
+body{max-width:520px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-inset-bottom));min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 0;font:700 12px var(--mono);letter-spacing:.3em;color:var(--dim)}
+.top b{color:var(--neon)}
+h1{font-size:clamp(96px,32vw,170px);line-height:.8;letter-spacing:-.02em;color:var(--neon);text-transform:uppercase;margin-top:8px;
+  text-shadow:4px 4px 0 var(--hot)}
+.sub{font:700 13px var(--mono);letter-spacing:.2em;color:#aaa;margin:14px 0 26px;text-transform:uppercase}
+.screen{display:none}.screen.on{display:block}
+.btn{display:block;width:100%;border:0;font-family:var(--display);text-transform:uppercase;cursor:pointer;letter-spacing:.02em}
+#rage{height:46vh;min-height:280px;background:var(--hot);color:#000;font-size:clamp(64px,20vw,110px);line-height:.85;
+  clip-path:polygon(0 4%,100% 0,97% 100%,3% 96%);position:relative;touch-action:manipulation;user-select:none}
+#rage small{display:block;font:700 13px var(--mono);letter-spacing:.25em;margin-top:14px}
+#rage:active{transform:scale(.98) rotate(-1deg)}
+.meter{height:22px;background:#151515;margin:18px 0 8px;position:relative;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--neon),var(--hot));transition:width .12s}
+.meterlab{display:flex;justify-content:space-between;font:700 12px var(--mono);letter-spacing:.2em;color:#888}
+.meterlab b{color:var(--neon);font-size:18px}
+.go{background:var(--neon);color:#000;font-size:42px;padding:14px 0;margin-top:20px}
+.go:disabled{opacity:.25}
+.big{font-size:clamp(120px,40vw,220px);line-height:.8;color:var(--neon);text-align:center;margin-top:10px}
+.what{font-size:44px;text-align:center;text-transform:uppercase;line-height:.95}
+.hint{font:700 12px var(--mono);letter-spacing:.2em;color:#888;text-align:center;margin-top:12px;text-transform:uppercase}
+.tap{background:var(--card);border:3px solid var(--neon);color:var(--neon);font-size:40px;padding:26px 0;margin-top:22px}
+.row{display:flex;gap:10px;margin-top:12px}
+.row .btn{flex:1;font-size:22px;padding:14px 0;background:#151515;color:#fff}
+.combo{font-size:clamp(58px,18vw,96px);text-align:center;color:#fff;line-height:.9;min-height:2em;margin-top:18px;text-transform:uppercase}
+.combo.hit{color:var(--hot)}
+.clock{font-size:clamp(90px,30vw,150px);text-align:center;color:var(--neon);line-height:.9}
+.phase{font:700 14px var(--mono);letter-spacing:.3em;text-align:center;color:var(--hot)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:34px}
+.stats div{background:var(--card);padding:14px 10px;text-align:center}
+.stats b{display:block;font-size:40px;color:var(--neon);line-height:1}
+.stats span{font:700 10px var(--mono);letter-spacing:.18em;color:#888}
+.log{margin-top:18px;font:700 12px var(--mono);letter-spacing:.08em;color:#777;line-height:2}
+.log em{color:var(--neon);font-style:normal}
+.flash{animation:fl .25s}
+@keyframes fl{0%{background:var(--hot)}100%{background:var(--bg)}}
+</style>
+</head>
+<body>
+<div class="top"><span>FURY</span><span id="streak"></span></div>
+
+<!-- 1. load -->
+<section class="screen on" id="s1">
+  <h1>Wut.</h1>
+  <p class="sub">Ist Treibstoff. Nicht verschwenden.</p>
+  <button class="btn" id="rage">Hau<br>drauf<small>SO OFT UND SO SCHNELL WIE DU WÜTEND BIST</small></button>
+  <div class="meter"><i id="bar"></i></div>
+  <div class="meterlab"><span>WUT</span><b id="lvl">0</b><span>/ 10</span></div>
+  <button class="btn go" id="burn" disabled>Verbrennen →</button>
+  <div class="stats">
+    <div><b id="tReps">0</b><span>REPS</span></div>
+    <div><b id="tRounds">0</b><span>RUNDEN</span></div>
+    <div><b id="tBurn">0</b><span>WUT VERBRANNT</span></div>
+  </div>
+  <div class="log" id="log"></div>
+</section>
+
+<!-- 2. the job -->
+<section class="screen" id="s2">
+  <p class="sub" id="jobLvl"></p>
+  <div class="what" id="jobWhat"></div>
+  <div class="big" id="jobN"></div>
+  <p class="hint" id="jobHint"></p>
+  <button class="btn tap" id="repTap">Rep ✓</button>
+  <div class="row"><button class="btn" id="otherJob">Was anderes</button><button class="btn" id="quit">Abbruch</button></div>
+</section>
+
+<!-- 3. boxing -->
+<section class="screen" id="s3">
+  <div class="phase" id="phase">RUNDE 1</div>
+  <div class="clock" id="clock">3:00</div>
+  <div class="combo" id="combo">BEREIT</div>
+  <p class="hint">1 Jab · 2 Cross · 3 Haken · 4 Haken · 5 Uppercut · 6 Uppercut</p>
+  <div class="row"><button class="btn" id="boxStop">Stopp</button></div>
+</section>
+
+<!-- 4. done -->
+<section class="screen" id="s4">
+  <h1>Raus.</h1>
+  <p class="sub" id="doneTxt"></p>
+  <button class="btn go" id="again">Nochmal</button>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'fury-v1';
+const st = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+st.reps = st.reps || 0; st.rounds = st.rounds || 0; st.burn = st.burn || 0; st.log = st.log || []; st.days = st.days || [];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0, 0); };
+
+// ---------- anger meter: taps in the last 3 seconds ----------
+let taps = [], level = 0;
+$('rage').addEventListener('pointerdown', () => {
+  const now = performance.now();
+  taps.push(now); taps = taps.filter(t => now - t < 3000);
+  level = Math.min(10, Math.max(level, Math.round(taps.length / 2.2)));
+  $('bar').style.width = level * 10 + '%'; $('lvl').textContent = level;
+  $('burn').disabled = level < 1;
+  buzz(level > 7 ? 40 : 15);
+  document.body.classList.remove('flash'); void document.body.offsetWidth; if (level > 7) document.body.classList.add('flash');
+});
+
+// ---------- jobs: anger → body ----------
+const JOBS = [
+  { what: 'Liegestütze', n: l => 5 + l * 3, hint: 'Brust auf den Boden. Jede zählt.' },
+  { what: 'Kniebeugen', n: l => 10 + l * 4, hint: 'Tief runter. Explosiv hoch.' },
+  { what: 'Burpees', n: l => 3 + l * 2, hint: 'Ganz runter, ganz hoch, springen.' },
+  { what: 'Boxrunden', n: l => Math.max(1, Math.ceil(l / 3)), hint: '3 Minuten Schattenboxen, 1 Minute Pause.', box: true },
+  { what: 'Sprints', n: l => 2 + Math.ceil(l / 2), hint: '20 Sekunden alles, 40 Sekunden gehen.' },
+];
+let job, left;
+function pick(skip) {
+  let pool = JOBS.filter(j => j !== skip);
+  if (level >= 7 && !skip) pool = JOBS.filter(j => j.box || j.what === 'Burpees');
+  job = pool[Math.floor(Math.random() * pool.length)];
+  left = job.n(level);
+  $('jobLvl').textContent = 'WUT ' + level + ' / 10 →';
+  $('jobWhat').textContent = job.what;
+  $('jobN').textContent = left;
+  $('jobHint').textContent = job.hint;
+  $('repTap').textContent = job.box ? 'Los ▶' : (job.what === 'Sprints' ? 'Sprint ✓' : 'Rep ✓');
+  $('jobHint').textContent = job.hint + (job.box || job.what === 'Sprints' ? '' : ' · Lang drücken = 5');
+}
+$('burn').onclick = () => { pick(); show('s2'); };
+$('otherJob').onclick = () => pick(job);
+$('quit').onclick = reset;
+
+let hold;
+$('repTap').addEventListener('pointerdown', () => { if (job.box) return; hold = setTimeout(() => { hold = null; count(5); }, 550); });
+$('repTap').addEventListener('pointerup', () => {
+  if (job.box) { startBox(left); return; }
+  if (hold) { clearTimeout(hold); hold = null; count(1); }
+});
+function count(k) {
+  left = Math.max(0, left - k); $('jobN').textContent = left; buzz(20);
+  if (job.what !== 'Sprints') st.reps += k;
+  if (left === 0) finish(job.what);
+}
+
+// ---------- shadow boxing ----------
+const COMBOS = ['1 · 2', '1 · 1 · 2', '1 · 2 · 3', '2 · 3 · 2', '1 · 2 · 3 · 2', '5 · 6', '1 · 6 · 3 · 2', '3 · 4', '1 · 2 · 5 · 2', 'DUCK · 2 · 3', '1 · 2 · 3 · 4 · 5 · 6', 'SLIP · SLIP · 2'];
+let boxT, rounds, roundNo, phase, t;
+function startBox(n) {
+  rounds = n; roundNo = 1; phase = 'work'; t = 180; show('s3'); tickBox(); callCombo();
+  boxT = setInterval(() => { t--; tickBox(); if (phase === 'work' && t % 4 === 0 && t > 0) callCombo(); if (t <= 0) nextPhase(); }, 1000);
+}
+function tickBox() {
+  $('clock').textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+  $('phase').textContent = (phase === 'work' ? 'RUNDE ' : 'PAUSE · RUNDE ') + roundNo + ' / ' + rounds;
+}
+function callCombo() {
+  const c = $('combo'); c.textContent = COMBOS[Math.floor(Math.random() * COMBOS.length)];
+  c.classList.add('hit'); setTimeout(() => c.classList.remove('hit'), 300); buzz([30, 40, 30]);
+}
+function nextPhase() {
+  if (phase === 'work') {
+    st.rounds++; save();
+    if (roundNo >= rounds) { clearInterval(boxT); finish('Boxrunden'); return; }
+    phase = 'rest'; t = 60; $('combo').textContent = 'ATMEN'; buzz([200, 100, 200]);
+  } else { roundNo++; phase = 'work'; t = 180; callCombo(); buzz(400); }
+  tickBox();
+}
+$('boxStop').onclick = () => { clearInterval(boxT); finish('Boxrunden'); };
+
+// ---------- done ----------
+function finish(what) {
+  st.burn += level;
+  const d = new Date().toISOString().slice(0, 10);
+  if (!st.days.includes(d)) st.days.push(d);
+  st.log.unshift({ at: Date.now(), lvl: level, what }); st.log = st.log.slice(0, 30);
+  save();
+  $('doneTxt').textContent = 'WUT ' + level + ' IN ' + what.toUpperCase() + ' VERWANDELT. DEIN KÖRPER HAT SIE, NICHT DEIN KIEFER.';
+  buzz([60, 60, 200]); show('s4'); render();
+}
+$('again').onclick = reset;
+function reset() { clearInterval(boxT); taps = []; level = 0; $('bar').style.width = '0'; $('lvl').textContent = 0; $('burn').disabled = true; show('s1'); render(); }
+
+function streak() {
+  let n = 0, d = new Date();
+  for (;;) { const k = d.toISOString().slice(0, 10); if (st.days.includes(k)) { n++; d.setDate(d.getDate() - 1); } else break; }
+  return n;
+}
+function render() {
+  $('tReps').textContent = st.reps; $('tRounds').textContent = st.rounds; $('tBurn').textContent = st.burn;
+  const s = streak(); $('streak').innerHTML = s ? '<b>' + s + '</b> TAGE AM STÜCK' : '';
+  $('log').innerHTML = st.log.slice(0, 6).map(e => {
+    const dt = new Date(e.at);
+    return dt.toLocaleDateString('de-CH', { day: 'numeric', month: 'short' }) + ' ' + dt.toTimeString().slice(0, 5) + ' — WUT <em>' + e.lvl + '</em> → ' + e.what.toUpperCase();
+  }).join('<br>');
+}
+render();
+</script>
+</body>
+</html>
