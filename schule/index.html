@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ARC Schule</title>
+<meta name="description" content="Was dir niemand beigebracht hat: Gespräche, Freundschaft, Frauen, Wut, Körper, Geld, Arbeit, Alltag. Eine Lektion, eine Mission pro Tag.">
+<link rel="icon" href="/icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#FAFAF8;--bg2:#F0EFEB;--border:#E0E0D8;--text:#1A1A1A;--text2:#5A5A58;--text3:#9A9A98;--red:#B5271E;--card:#fff;--ok:#1E7A45;
+--font:-apple-system,BlinkMacSystemFont,'Helvetica Neue','Segoe UI',sans-serif;--mono:'SF Mono','Fira Code','Courier New',monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0E0E0D;--bg2:#1A1A18;--border:#2C2C2A;--text:#F4F2EC;--text2:#A5A5A0;--text3:#6F6E69;--red:#D9472F;--card:#141413;--ok:#2BD96B}}
+html{background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{max-width:620px;margin:0 auto;padding:0 16px 80px}
+header{display:flex;align-items:center;gap:12px;padding:18px 0}
+header .dash{width:24px;height:2px;background:var(--red);flex:none!important}
+header span{font:700 11px var(--mono);letter-spacing:.24em;color:var(--text3);flex:1}
+header button{background:none;border:0;font:700 11px var(--mono);letter-spacing:.2em;color:var(--text2);cursor:pointer}
+h1{font-size:clamp(44px,12vw,72px);font-weight:900;letter-spacing:-.05em;line-height:.92;margin:22px 0 12px}
+h1 em{font-style:normal;color:var(--red)}
+.lead{color:var(--text2);font-size:16px;line-height:1.5}
+.label{font:700 11px var(--mono);letter-spacing:.24em;color:var(--text3);margin:34px 0 12px;display:flex;align-items:center;gap:10px}
+.label::before{content:"";width:18px;height:2px;background:var(--red)}
+.today{background:var(--text);color:var(--bg);border-radius:8px;padding:22px;cursor:pointer}
+.today .k{font:700 11px var(--mono);letter-spacing:.2em;opacity:.6}
+.today h2{font-size:28px;font-weight:900;letter-spacing:-.03em;margin:6px 0 8px}
+.today p{opacity:.8;line-height:1.45}
+.prog{height:6px;background:var(--bg2);border-radius:3px;margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--red)}
+.progt{font:700 11px var(--mono);letter-spacing:.16em;color:var(--text3);margin-top:8px}
+.mods{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.mod{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.mod .ic{font-size:24px}
+.mod h3{font-size:17px;font-weight:800;margin:6px 0 2px;letter-spacing:-.01em}
+.mod .n{font:700 10px var(--mono);letter-spacing:.14em;color:var(--text3)}
+.mod.done .n{color:var(--ok)}
+.list .item{display:flex;gap:12px;align-items:center;padding:15px 0;border-top:1px solid var(--border);cursor:pointer}
+.list .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex:none;display:grid;place-items:center;font-size:12px;color:#fff}
+.list .done .dot{background:var(--ok);border-color:var(--ok)}
+.list .t{font-weight:700;font-size:16px}
+.list .s{color:var(--text3);font-size:13px}
+.lesson h2{font-size:clamp(32px,9vw,46px);font-weight:900;letter-spacing:-.04em;line-height:1;margin:16px 0 12px}
+.lesson .why{font-size:17px;line-height:1.5;color:var(--text2)}
+.steps{list-style:none;counter-reset:s;display:grid;gap:10px}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px 14px 50px;position:relative;line-height:1.45}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:13px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font:700 12px var(--mono);display:grid;place-items:center}
+.say{background:var(--bg2);border-left:3px solid var(--red);padding:12px 14px;border-radius:0 8px 8px 0;font-style:italic;line-height:1.45;margin-top:10px}
+.mission{background:var(--red);color:#fff;border-radius:8px;padding:18px}
+.mission .k{font:700 11px var(--mono);letter-spacing:.2em;opacity:.75}
+.mission p{font-size:18px;font-weight:700;line-height:1.35;margin-top:6px}
+.btn{display:block;width:100%;min-height:52px;border-radius:26px;border:1.5px solid var(--red);background:var(--red);color:#fff;font:700 16px var(--font);cursor:pointer;margin-top:14px}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--border)}
+.btn.ok{background:var(--ok);border-color:var(--ok)}
+textarea{width:100%;min-height:70px;margin-top:10px;font:15px/1.4 var(--font);color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;outline:none;resize:vertical}
+.view{display:none}.view.on{display:block}
+</style>
+</head>
+<body>
+<header><span class="dash"></span><span>ARC SCHULE</span><button id="home" hidden>← ÜBERSICHT</button></header>
+
+<section class="view on" id="vHome">
+  <h1>Was dir<br><em>keiner</em> beibrachte.</h1>
+  <p class="lead">Eine Lektion, eine Mission pro Tag. Kein Druck — spät anfangen ist nicht zu spät.</p>
+  <div class="label">HEUTE</div>
+  <div class="today" id="today"></div>
+  <div class="prog"><i id="progBar"></i></div>
+  <div class="progt" id="progT"></div>
+  <div class="label">FÄCHER</div>
+  <div class="mods" id="mods"></div>
+</section>
+
+<section class="view" id="vMod">
+  <h1 id="modTitle"></h1>
+  <div class="list" id="modList"></div>
+</section>
+
+<section class="view lesson" id="vLesson">
+  <div class="label" id="lMod"></div>
+  <h2 id="lTitle"></h2>
+  <p class="why" id="lWhy"></p>
+  <div class="label">SO GEHT'S</div>
+  <ol class="steps" id="lSteps"></ol>
+  <div id="lSay"></div>
+  <div class="label">MISSION</div>
+  <div class="mission"><div class="k">HEUTE ODER DIESE WOCHE</div><p id="lMission"></p></div>
+  <div class="label">WIE LIEF'S? (NUR FÜR DICH)</div>
+  <textarea id="lNote" placeholder="Was ist passiert? Was nimmst du mit?"></textarea>
+  <button class="btn" id="lDone">Mission erledigt ✓</button>
+  <button class="btn ghost" id="lNext">Nächste Lektion →</button>
+</section>
+
+<script>
+const C = [
+ { id:'talk', ic:'💬', name:'Gespräche', lessons:[
+  { t:'Ein Gespräch anfangen', why:'Die meisten warten, dass der andere anfängt. Wer anfängt, entscheidet, ob etwas passiert.',
+    steps:['Sag etwas über die Situation, nicht über die Person: das Spiel, das Wetter, die Musik.','Hänge eine offene Frage an — eine, die man nicht mit Ja/Nein beantwortet.','Stell dich mit Namen vor, sobald es 2–3 Sätze hin und her ging.'],
+    say:'«Wie lange spielst du schon? Dein Aufschlag ist fies.» … «Ich bin übrigens ___.»', m:'Sprich heute eine fremde Person mit einem Satz über die Situation an.' },
+  { t:'Das Gespräch am Laufen halten', why:'Gespräche sterben nicht an schlechten Themen, sondern an Antworten ohne Rückfrage.',
+    steps:['Antworte — und gib einen kleinen Haken mit (ein Detail über dich).','Greif ein Wort aus ihrer Antwort auf und frag dazu nach.','Stille von 2–3 Sekunden ist normal. Nicht panisch füllen.'],
+    say:'«Ich komme aus Bern, hab aber lange woanders gewohnt.» — «Wo denn?»', m:'Stell in einem Gespräch zwei Nachfragen zu etwas, das die andere Person gesagt hat.' },
+  { t:'Gut aufhören', why:'Wer sauber aufhört, wird gern wieder angesprochen. Wer zu lang bleibt, wirkt bedürftig.',
+    steps:['Hör auf, solange es noch gut läuft.','Sag konkret, dass es schön war.','Lass eine Tür offen: nächstes Mal, gleiche Zeit.'],
+    say:'«Muss weiter — war cool. Bist du nächsten Samstag wieder da?»', m:'Beende heute ein Gespräch bewusst selbst, bevor es abflacht.' },
+  { t:'Mit Ablehnung umgehen', why:'Jede Ablehnung trainiert. Wer zehnmal gefragt hat, hat keine Angst mehr vor dem elften Mal.',
+    steps:['Ablehnung sagt etwas über die Situation, selten über deinen Wert.','Sag «kein Problem», lächle, geh weiter. Kein Diskutieren.','Zähl Versuche, nicht Erfolge. Versuche sind das Training.'],
+    say:'«Alles gut, schönen Abend noch.»', m:'Mach diese Woche 3 kleine Versuche, bei denen ein Nein möglich ist. Zähl sie.' },
+ ]},
+ { id:'friends', ic:'🤝', name:'Freundschaft', lessons:[
+  { t:'Vom Gesicht zum Namen', why:'Freundschaft entsteht durch Wiederholung: dieselben Leute, derselbe Ort, immer wieder.',
+    steps:['Such dir einen Ort, an den du jede Woche gehst (Training, Club, Gruppe).','Merk dir Namen. Schreib sie danach ins Handy.','Benutz den Namen beim nächsten Mal zur Begrüssung.'],
+    say:'«Hey Marco, wie lief die Woche?»', m:'Lerne diese Woche zwei Namen und benutze sie beim nächsten Treffen.' },
+  { t:'Die Nummer mit Grund', why:'Nach der Nummer fragen fühlt sich riskant an. Mit einem Grund ist es normal.',
+    steps:['Finde einen praktischen Grund: Video schicken, Termin, Tipp.','Frag beiläufig, nicht feierlich.','Schreib noch am selben Tag kurz — damit die Nummer lebt.'],
+    say:'«Ich schick dir das Video, gib mir deine Nummer.»', m:'Hol dir eine Nummer mit einem praktischen Grund.' },
+  { t:'Der erste Schritt raus', why:'Nichts wächst ausserhalb des Ortes, bis einer etwas vorschlägt. Das darfst du sein.',
+    steps:['Schlag etwas Kleines direkt danach vor: Kaffee, Kebab, 30 Minuten.','Wenn nein: kein Drama, nächste Woche wieder.','Gruppe ist leichter als zu zweit: «Wer kommt noch mit?»'],
+    say:'«Kebab nach dem Training? Wer ist dabei?»', m:'Schlag diese Woche einmal etwas nach dem Training vor.' },
+  { t:'Vertrauen in Schichten', why:'Wer zu früh zu viel teilt, überfordert. Wer nie etwas teilt, bleibt fremd.',
+    steps:['Teile zuerst Kleines: «harte Woche».','Hör zu, wenn der andere teilt — und frag später nach.','Hilf praktisch: Umzug, Mitfahrt, Tipp. Hilfe bindet.'],
+    say:'«Wie ist das mit deinem Job ausgegangen, von dem du erzählt hast?»', m:'Hilf diese Woche jemandem mit etwas Praktischem.' },
+ ]},
+ { id:'women', ic:'🌿', name:'Frauen', lessons:[
+  { t:'Erst Mensch, dann Kandidatin', why:'Wenn jede nette Frau sofort eine Chance ist, spürt sie den Druck — und zieht sich zurück.',
+    steps:['Entscheide innerlich: die ersten Wochen nur Gespräch, kein Ziel.','Rede mit ihr wie mit einem Kollegen: Interessen, Pläne, Humor.','Lass Romantik später kommen — wenn sie kommt, ist sie stärker.'],
+    say:'«Was machst du eigentlich, wenn du nicht hier bist?»', m:'Führe ein Gespräch mit einer Frau ohne jede Absicht — nur Neugier.' },
+  { t:'Interesse ehrlich zeigen', why:'Spielchen ziehen Spielchen an. Klarheit zieht Leute an, die es ernst meinen.',
+    steps:['Sag es einfach und ruhig, ohne Rede.','Mach einen konkreten Vorschlag: Ort, Zeit.','Ein Nein akzeptieren, freundlich bleiben, nicht nachbohren.'],
+    say:'«Ich rede gern mit dir. Lust auf einen Spaziergang an der Aare am Sonntag?»', m:'Wenn es passt: mach einen klaren, konkreten Vorschlag.' },
+  { t:'Signale lesen', why:'Freundlich ist nicht dasselbe wie interessiert. Anfassen ist nicht dasselbe wie Zustimmung.',
+    steps:['Interesse: sie fragt zurück, bleibt im Gespräch, schlägt selbst etwas vor.','Kein Interesse: kurze Antworten, keine Rückfragen, schaut weg.','Im Zweifel: fragen. Nur ein klares Ja zählt.'],
+    say:'«Hast du Lust, oder lieber ein andermal?»', m:'Achte beim nächsten Gespräch nur darauf: fragt sie zurück?' },
+ ]},
+ { id:'mind', ic:'🔥', name:'Wut & Kopf', lessons:[
+  { t:'Wut als Treibstoff', why:'Unterdrückte Wut landet im Kiefer und im Kopf. Bewegte Wut ist weg.',
+    steps:['Merk den Moment: Kiefer, Fäuste, heisser Kopf.','Sofort bewegen: 20 Liegestütze, Treppe, Sprint, Schattenboxen.','Erst danach entscheiden oder schreiben.'],
+    say:'Tipp: architect-dna.ch/fury macht aus Wut Wiederholungen.', m:'Wenn heute Wut kommt: zuerst 20 Liegestütze, dann reden.' },
+  { t:'Gedanken vorbeiziehen lassen', why:'Gegen Gedanken kämpfen macht sie lauter. Benennen macht sie leiser.',
+    steps:['Wenn der Gedanke kommt: «Da ist er wieder.»','Nicht diskutieren, nicht prüfen, nicht beruhigen.','Weitermachen mit dem, was du gerade tust.'],
+    say:'«Das ist der Zwang, nicht die Wahrheit.»', m:'Benenne heute dreimal einen Gedanken, statt mit ihm zu kämpfen.' },
+  { t:'Die 24-Stunden-Regel', why:'Entscheidungen im Sturm sind fast immer schlecht. Nach 24 Stunden sieht alles anders aus.',
+    steps:['Grosse Entscheidung im Ärger oder in Angst? Notieren, nicht handeln.','24 Stunden warten.','Dann ruhig entscheiden — oder merken, dass es egal war.'],
+    say:'«Ich entscheide das morgen.»', m:'Schiebe diese Woche eine Ärger-Entscheidung bewusst um 24 h.' },
+  { t:'Wenn es zu schwer wird', why:'Hilfe holen ist kein Versagen, sondern das, was Starke tun.',
+    steps:['Merk die Warnzeichen: Todesgedanken, Rückzug, alles egal.','Sag es deiner Therapeutin oder deinem Therapeuten — wörtlich.','Akut: 143 (Die Dargebotene Hand, 24/7) oder Notfall 144.'],
+    say:'«Mir geht es gerade nicht gut, ich brauche Hilfe.»', m:'Speichere 143 und 144 im Handy unter «Hilfe».' },
+ ]},
+ { id:'body', ic:'💪', name:'Körper', lessons:[
+  { t:'Schlaf als Fundament', why:'Zu wenig Schlaf macht wütender, ängstlicher, dümmer. Alles andere baut darauf.',
+    steps:['Gleiche Aufstehzeit, auch am Wochenende.','Handy 30 Minuten vor dem Schlafen weg.','Kein Koffein nach 15 Uhr.'],
+    say:'', m:'Steh 5 Tage hintereinander zur gleichen Zeit auf.' },
+  { t:'Das Minimum', why:'Motivation kommt und geht. Ein kleines Minimum hält dich an schlechten Tagen.',
+    steps:['Leg ein Minimum fest, das auch an miesen Tagen geht (z. B. 15 Min Bewegung).','Mach es zuerst, dann die schönen Sachen.','Zähl Tage am Stück.'],
+    say:'', m:'Leg dein Minimum fest und schaff es 3 Tage am Stück.' },
+  { t:'Essen ohne Stress', why:'Hunger macht reizbar. Billig und gut essen ist lernbar.',
+    steps:['Drei Grundgerichte können: Linsen/Reis, Eier/Gemüse, Pasta mit Thon.','Einmal kochen, zweimal essen.','Wasser vor dem Kaffee.'],
+    say:'', m:'Koch diese Woche ein Gericht für zwei Tage.' },
+ ]},
+ { id:'money', ic:'💰', name:'Geld', lessons:[
+  { t:'Wissen, wohin es geht', why:'Wer nicht weiss, wohin das Geld geht, hat am Monatsende immer zu wenig.',
+    steps:['Schreib eine Woche lang jede Ausgabe auf.','Teile in: muss (Miete, Essen) / will / unnötig.','Streiche eine «unnötig»-Sache.'],
+    say:'', m:'Notiere 7 Tage lang jede Ausgabe.' },
+  { t:'Mit wenig auskommen', why:'Wenig Geld ist hart — aber mit System bleibt mehr übrig.',
+    steps:['Einkaufen mit Liste, nie hungrig.','Aktionen und Eigenmarken.','Abos prüfen: was nutzt du wirklich?'],
+    say:'', m:'Kündige oder pausiere ein Abo, das du kaum nutzt.' },
+  { t:'Post öffnen', why:'Ungeöffnete Briefe werden teurer, nicht billiger.',
+    steps:['Einmal pro Woche: alle Briefe öffnen.','Sofort sortieren: erledigen / Frist notieren / ablegen.','Bei Unklarheit früh fragen (Sozialdienst, Beratung).'],
+    say:'', m:'Öffne heute alle ungeöffneten Briefe.' },
+ ]},
+ { id:'work', ic:'🛠', name:'Arbeit', lessons:[
+  { t:'Bewerben wie ein Profi', why:'Viele Bewerbungen scheitern nicht an dir, sondern daran, dass niemand nachfasst.',
+    steps:['Kurz und konkret: was du kannst, was du gebaut hast.','Nach 7–10 Tagen freundlich nachfragen.','Jede Absage: kurz danken, um Feedback bitten.'],
+    say:'«Ich wollte kurz nachfragen, wie der Stand meiner Bewerbung ist.»', m:'Fass bei einer offenen Bewerbung nach.' },
+  { t:'Zeig, was du gebaut hast', why:'Ein Link, der funktioniert, schlägt jeden Lebenslauf.',
+    steps:['Wähle deine 3 besten Projekte.','Je ein Satz: Problem → was du gebaut hast → Ergebnis.','Link in jede Bewerbung.'],
+    say:'', m:'Schreib für 3 Projekte je einen Satz.' },
+ ]},
+ { id:'life', ic:'🏠', name:'Alltag', lessons:[
+  { t:'Der 10-Minuten-Reset', why:'Chaos in der Wohnung ist Chaos im Kopf. 10 Minuten reichen.',
+    steps:['Timer auf 10 Minuten.','Geschirr, Boden frei, Bett gemacht.','Aufhören, wenn der Timer klingelt.'],
+    say:'', m:'Mach heute einen 10-Minuten-Reset.' },
+  { t:'Die Woche planen', why:'Wer den Sonntag plant, wird unter der Woche weniger überrollt.',
+    steps:['Sonntagabend 10 Minuten: Termine, Training, eine soziale Sache.','Drei Ziele für die Woche, nicht mehr.','Freitag kurz prüfen.'],
+    say:'', m:'Plan am Sonntag deine Woche mit 3 Zielen.' },
+ ]},
+];
+
+const KEY = 'arc-schule-v1';
+const S = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+S.done = S.done || {}; S.notes = S.notes || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const $ = id => document.getElementById(id);
+const all = []; C.forEach(m => m.lessons.forEach((l, i) => all.push({ m, l, key: m.id + ':' + i })));
+let cur = null;
+
+function view(id) { document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id)); $('home').hidden = id === 'vHome'; scrollTo(0, 0); }
+function nextOpen() { return all.find(x => !S.done[x.key]) || all[0]; }
+
+function renderHome() {
+  const n = Object.keys(S.done).length, nx = nextOpen();
+  $('today').innerHTML = '';
+  const k = document.createElement('div'); k.className = 'k'; k.textContent = nx.m.ic + ' ' + nx.m.name.toUpperCase() + (n === all.length ? ' · WIEDERHOLEN' : '');
+  const h = document.createElement('h2'); h.textContent = nx.l.t;
+  const p = document.createElement('p'); p.textContent = nx.l.m;
+  $('today').append(k, h, p); $('today').onclick = () => openLesson(nx);
+  $('progBar').style.width = (n / all.length * 100) + '%';
+  $('progT').textContent = n + ' / ' + all.length + ' MISSIONEN ERLEDIGT';
+  $('mods').innerHTML = '';
+  C.forEach(m => {
+    const d = m.lessons.filter((_, i) => S.done[m.id + ':' + i]).length;
+    const b = document.createElement('button'); b.className = 'mod' + (d === m.lessons.length ? ' done' : '');
+    b.innerHTML = '<div class="ic"></div><h3></h3><div class="n"></div>';
+    b.querySelector('.ic').textContent = m.ic; b.querySelector('h3').textContent = m.name;
+    b.querySelector('.n').textContent = d + ' / ' + m.lessons.length + (d === m.lessons.length ? ' ✓' : '');
+    b.onclick = () => openMod(m); $('mods').append(b);
+  });
+}
+function openMod(m) {
+  $('modTitle').textContent = m.ic + ' ' + m.name; $('modList').innerHTML = '';
+  m.lessons.forEach((l, i) => {
+    const x = all.find(a => a.key === m.id + ':' + i);
+    const it = document.createElement('div'); it.className = 'item' + (S.done[x.key] ? ' done' : '');
+    it.innerHTML = '<div class="dot"></div><div><div class="t"></div><div class="s"></div></div>';
+    it.querySelector('.dot').textContent = S.done[x.key] ? '✓' : ''; it.querySelector('.t').textContent = l.t; it.querySelector('.s').textContent = l.m;
+    it.onclick = () => openLesson(x); $('modList').append(it);
+  });
+  view('vMod');
+}
+function openLesson(x) {
+  cur = x;
+  $('lMod').textContent = x.m.ic + ' ' + x.m.name.toUpperCase();
+  $('lTitle').textContent = x.l.t; $('lWhy').textContent = x.l.why;
+  $('lSteps').innerHTML = ''; x.l.steps.forEach(s => { const li = document.createElement('li'); li.textContent = s; $('lSteps').append(li); });
+  $('lSay').innerHTML = ''; if (x.l.say) { const d = document.createElement('div'); d.className = 'say'; d.textContent = x.l.say; $('lSay').append(d); }
+  $('lMission').textContent = x.l.m; $('lNote').value = S.notes[x.key] || '';
+  paintDone(); view('vLesson');
+}
+function paintDone() { const d = !!S.done[cur.key]; $('lDone').textContent = d ? 'Erledigt ✓ (nochmal tippen = zurücksetzen)' : 'Mission erledigt ✓'; $('lDone').classList.toggle('ok', d); }
+$('lNote').oninput = () => { S.notes[cur.key] = $('lNote').value; save(); };
+$('lDone').onclick = () => { if (S.done[cur.key]) delete S.done[cur.key]; else S.done[cur.key] = Date.now(); save(); paintDone(); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} };
+$('lNext').onclick = () => { const i = all.indexOf(cur); openLesson(all[(i + 1) % all.length]); };
+$('home').onclick = () => { renderHome(); view('vHome'); };
+renderHome();
+</script>
+</body>
+</html>
