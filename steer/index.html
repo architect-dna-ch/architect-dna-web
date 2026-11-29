@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARC Steer</title>
+<meta name="description" content="Step out of your thoughts. Let your brain steer the wheel. 90 seconds, body first.">
+<link rel="icon" href="/icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0E0E0D;--card:#1A1A18;--ink:#F4F2EC;--ink2:#A5A5A0;--ink3:#6F6E69;--line:#2C2C2A;--red:#E5472F}
+html{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+body{max-width:640px;margin:0 auto;padding:28px 16px 80px}
+.k{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.24em;color:var(--red)}
+h1{font-size:clamp(48px,13vw,84px);font-weight:900;letter-spacing:-.05em;line-height:.9;margin:22px 0 14px}
+p{color:var(--ink2);font-size:17px;line-height:1.55;margin-top:12px}
+h2{font-size:22px;font-weight:800;margin-top:36px;letter-spacing:-.02em}
+ol{margin:14px 0 0 20px;color:var(--ink2);line-height:1.8}
+a{color:var(--ink)}
+.btn{display:inline-block;margin-top:24px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;padding:15px 22px;border-radius:30px}
+footer{margin-top:50px;font:12px ui-monospace,Menlo,monospace;color:var(--ink3)}
+</style>
+</head>
+<body>
+<div class="k">ARC STEER</div>
+<h1>Step out.</h1>
+<p>Let your brain steer the wheel. One button for the moment your head spins: name the thought, breathe, look around, move, take the smallest next step. 90 seconds, body first.</p>
+<ol><li>Name it — a thought, not the truth</li><li>Breathe — out longer than in</li><li>Look around — 3 · 2 · 1</li><li>Move — one small action</li><li>Next step — the smallest one</li></ol>
+<a class="btn" id="dl" href="https://github.com/architect-dna-ch/arc-releases/releases">↓ Android APK</a>
+<h2>Privacy</h2>
+<p><a href="/steer/privacy">Privacy policy</a> · No account, no tracking, no ads. Everything stays on your phone.</p>
+<footer>architect-dna.ch · Bern</footer>
+<script>
+fetch('https://api.github.com/repos/architect-dna-ch/arc-releases/releases?per_page=40').then(r=>r.ok?r.json():[]).then(rel=>{
+  for(const r of rel){const a=(r.assets||[]).find(x=>x.name==='ARC-Steer.apk');if(a){document.getElementById('dl').href=a.browser_download_url;break;}}
+}).catch(()=>{});
+</script>
+</body>
+</html>
