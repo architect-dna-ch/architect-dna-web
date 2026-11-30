@@ -62,8 +62,8 @@ input:focus,textarea:focus{border-color:var(--red)}
 <body>
 <div class="bar"><span class="k">ARC STARK</span><button id="exit" title="Seite sofort verlassen">✕ Schnell weg</button></div>
 
-<h1>Hol dir Hilfe.<br><em>Es gibt starke Menschen, die dir helfen.</em></h1>
-<p class="lead">Vielleicht denkst du: «So schlimm ist es nicht.» Oder: «Das ist bei uns halt so.» Mach den Check. Nichts von dem, was du hier eingibst, verlässt dein Handy.</p>
+<h1>Hör auf, es schönzureden.<br><em>Hol dir Hilfe.</em></h1>
+<p class="lead">«So schlimm ist es nicht.» «Das ist bei uns halt so.» Klar. Mach den Check und schau, was übrig bleibt. Es gibt starke Menschen, die dir helfen. Nichts von dem, was du hier eingibst, verlässt dein Handy.</p>
 
 <div class="tabs" id="tabs">
   <button data-v="check" class="on">IST DAS NORMAL?</button>
@@ -91,7 +91,7 @@ input:focus,textarea:focus{border-color:var(--red)}
   <div class="label">BERATUNG & SCHUTZ</div>
   <a class="call" href="https://www.opferhilfe-schweiz.ch" target="_blank" rel="noopener"><div class="n">↗</div><div><div class="t">Opferhilfe</div><div class="s">Kostenlos, vertraulich. Kann Anwaltskosten und Unterkunft übernehmen.</div></div></a>
   <a class="call" href="https://www.kokes.ch/de/organisation/organisation-kanton" target="_blank" rel="noopener"><div class="n">↗</div><div><div class="t">KESB deines Kantons</div><div class="s">Wenn Kinder im Haushalt gefährdet sind: Gefährdungsmeldung</div></div></a>
-  <div class="card" style="margin-top:14px"><b>Wenn eine Stelle nicht hilft</b><p>Ruf die nächste an. Nicht jede Person dort ist gleich gut. Ein schlechtes Gespräch heisst nicht, dass es keine Hilfe gibt.</p></div>
+  <div class="card" style="margin-top:14px"><b>Die erste Stelle hilft nicht? Ruf die nächste an.</b><p>Manche dort sind Nieten. Das ist ihr Versagen, nicht deins. Ein schlechtes Gespräch heisst nicht, dass es keine Hilfe gibt. Bleib dran, du hast ein Recht darauf.</p></div>
   <p class="note">Angaben ohne Gewähr. Nummern gelten für die Schweiz.</p>
 </section>
 
@@ -222,8 +222,8 @@ function renderTrend() {
   wrap.innerHTML = svg;
   const msg = document.createElement('p'); msg.style.marginTop = '8px';
   msg.innerHTML = worse
-    ? '<b style="color:var(--red)">Siehst du? Es wird schlimmer.</b> Die letzten Vorfälle waren schwerer als die ersten. Das hört nicht von allein auf. Jetzt ist der Moment, Hilfe zu holen.'
-    : pts.length >= 3 ? '<b>Es hört nicht auf.</b> ' + pts.length + ' Vorfälle in ' + Math.max(1, Math.round(months)) + ' Monaten. Gewalt, die sich wiederholt, wird selten von selbst besser.' : 'Halte weiter fest. Mit jedem Eintrag wird das Bild klarer, für dich und für jede Beratungsstelle.';
+    ? '<b style="color:var(--red)">Siehst du? Es wird schlimmer.</b> Schwarz auf weiss, von dir selbst notiert. Das hört nicht von allein auf. Worauf wartest du noch? Hol dir jetzt Hilfe.'
+    : pts.length >= 3 ? '<b>Es hört nicht auf.</b> ' + pts.length + ' Vorfälle in ' + Math.max(1, Math.round(months)) + ' Monaten. Das ist kein Ausrutscher, das ist ein Muster.' : 'Weiter aufschreiben. Jeder Eintrag ist ein Beweis, den dir niemand ausreden kann.';
   wrap.append(msg); box.append(wrap);
 }
 const _renderLog = renderLog;
@@ -259,11 +259,11 @@ function renderChecks() {
   if (!checked.length) return;
   const q = document.createElement('div'); q.className = 'quote';
   if (score >= 3) {
-    q.innerHTML = '<p>Das ist nicht normal. Das ist Gewalt. Und es ist nicht deine Schuld.</p>'
-      + '<p>Du darfst wütend sein. Diese Wut ist berechtigt, und sie kann dir die Kraft geben, zu handeln.</p>'
-      + '<p>Gewalt in der Familie wird mit der Zeit meistens schlimmer, nicht besser. Was kommt als Nächstes? Bei vielen: Angst, Schlaflosigkeit, Depression, Abbruch von Schule oder Arbeit. Willst du darauf warten?</p>';
+    q.innerHTML = '<p>Nein, du bist nicht zu empfindlich. Das ist Gewalt. Punkt. Und nein, es ist nicht deine Schuld.</p>'
+      + '<p>Werd ruhig wütend. Die Wut ist berechtigt. Nutz sie, statt sie runterzuschlucken.</p>'
+      + '<p>Es hört nicht auf, nur weil du brav bist. Es wird meistens schlimmer. Was kommt als Nächstes? Angst, kein Schlaf, Depression, Schule oder Job weg. Willst du ernsthaft darauf warten?</p>';
   } else {
-    q.innerHTML = '<p>Das sind Warnzeichen. Nimm sie ernst.</p><p>Wenn sich etwas davon wiederholt, halte es fest und rede mit jemandem darüber. Früh ist besser als spät.</p>';
+    q.innerHTML = '<p>Das sind Warnzeichen. Wegschauen macht sie nicht kleiner.</p><p>Passiert es nochmal: aufschreiben und mit jemandem reden. Nicht erst, wenn es knallt.</p>';
   }
   const go = document.createElement('div'); go.style.display = 'grid'; go.style.gap = '8px'; go.style.marginTop = '14px';
   [['Wen kann ich anrufen? →', 'help'], ['Festhalten, was passiert →', 'log'], ['Welche Rechte habe ich? →', 'rights']].forEach(([t, v]) => {
