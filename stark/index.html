@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Wetter Bern</title>
+<meta name="description" content="Hilfe bei Gewalt in der Familie: wen anrufen, was festhalten, welche Rechte du hast.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#FAFAF8;--bg2:#F0EFEB;--border:#E0E0D8;--text:#1A1A1A;--text2:#5A5A58;--text3:#9A9A98;--red:#B5271E;--card:#fff;--ok:#1E7A45;
+--font:-apple-system,BlinkMacSystemFont,'Helvetica Neue','Segoe UI',sans-serif;--mono:'SF Mono','Fira Code','Courier New',monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0E0E0D;--bg2:#1A1A18;--border:#2C2C2A;--text:#F4F2EC;--text2:#A5A5A0;--text3:#6F6E69;--red:#D9472F;--card:#141413;--ok:#2BD96B}}
+html{background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{max-width:620px;margin:0 auto;padding:0 16px 90px}
+.bar{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:10px;padding:12px 0;background:var(--bg)}
+.bar .k{font:700 11px var(--mono);letter-spacing:.24em;color:var(--text3);flex:1}
+#exit{background:var(--red);color:#fff;border:0;border-radius:22px;padding:11px 16px;font:800 14px var(--font);cursor:pointer}
+h1{font-size:clamp(40px,11vw,64px);font-weight:900;letter-spacing:-.05em;line-height:.95;margin:20px 0 14px}
+h1 em{font-style:normal;color:var(--red)}
+.lead{color:var(--text2);font-size:17px;line-height:1.5}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:26px 0 6px;scrollbar-width:none}
+.tabs button{flex:none;border:1px solid var(--border);background:var(--card);color:var(--text2);border-radius:20px;padding:10px 15px;font:700 12px var(--mono);letter-spacing:.1em;cursor:pointer}
+.tabs button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.view{display:none}.view.on{display:block}
+.label{font:700 11px var(--mono);letter-spacing:.22em;color:var(--text3);margin:28px 0 10px;display:flex;align-items:center;gap:10px}
+.label::before{content:"";width:18px;height:2px;background:var(--red)}
+.call{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:8px;text-decoration:none;color:inherit}
+.call .n{font:900 26px var(--font);color:var(--red);min-width:64px;letter-spacing:-.02em}
+.call .t{font-weight:700}.call .s{color:var(--text3);font-size:13px;margin-top:2px}
+.urgent{background:var(--red);color:#fff;border-color:var(--red)}.urgent .n,.urgent .s{color:#fff}
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:10px;line-height:1.5}
+.card b{display:block;margin-bottom:4px}
+.card p{color:var(--text2);font-size:15px}
+label.f{display:block;font:700 11px var(--mono);letter-spacing:.16em;color:var(--text3);margin:14px 0 6px}
+input,textarea,select{width:100%;font:16px var(--font);color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;outline:none}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--red)}
+.btn{display:block;width:100%;min-height:52px;border-radius:26px;border:1.5px solid var(--red);background:var(--red);color:#fff;font:700 16px var(--font);cursor:pointer;margin-top:14px}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--border)}
+.entry{border-top:1px solid var(--border);padding:14px 0}
+.entry .d{font:700 11px var(--mono);letter-spacing:.12em;color:var(--red)}
+.entry .w{margin-top:6px;line-height:1.45;white-space:pre-wrap}
+.entry .m{color:var(--text3);font-size:13px;margin-top:6px}
+.entry button{background:none;border:0;color:var(--text3);font:12px var(--mono);cursor:pointer;margin-top:6px;text-decoration:underline}
+.note{color:var(--text3);font-size:13px;line-height:1.5;margin-top:10px}
+.steps{position:relative;margin-top:10px}
+.step{display:flex;gap:16px;padding:16px 0}
+.step .dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;flex:none;font:800 14px var(--font);color:var(--text3);background:var(--card)}
+.step.on .dot{background:var(--red);border-color:var(--red);color:#fff}
+.step.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.step h3{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.step p{color:var(--text2);font-size:15px;line-height:1.45;margin-top:4px}
+.step button{margin-top:8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:18px;padding:8px 13px;font:700 12px var(--font);cursor:pointer}
+.quote{margin:30px 0 10px;padding:24px;background:var(--text);color:var(--bg);border-radius:8px}
+.quote p{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.quote p+p{margin-top:12px;opacity:.75;font-size:18px;font-weight:600}
+@media print{.bar,.tabs,#form,.btn,.entry button,.noprint{display:none!important}.view{display:block!important}body{max-width:none}}
+</style>
+</head>
+<body>
+<div class="bar"><span class="k">ARC STARK</span><button id="exit" title="Seite sofort verlassen">✕ Schnell weg</button></div>
+
+<h1>Hol dir Hilfe.<br><em>Es gibt starke Menschen.</em></h1>
+<p class="lead">Für alle, die in der Familie Gewalt, Einsperren, Drohungen oder Manipulation erleben oder erlebt haben. Nichts von dem, was du hier eingibst, verlässt dein Handy.</p>
+
+<div class="tabs" id="tabs">
+  <button data-v="help" class="on">HILFE</button>
+  <button data-v="log">FESTHALTEN</button>
+  <button data-v="rights">RECHTE</button>
+  <button data-v="path">DER WEG</button>
+</div>
+
+<!-- HILFE -->
+<section class="view on" id="help">
+  <div class="label">AKUTE GEFAHR</div>
+  <a class="call urgent" href="tel:117"><div class="n">117</div><div><div class="t">Polizei</div><div class="s">Wenn du jetzt bedroht wirst oder nicht weg kannst</div></div></a>
+  <a class="call urgent" href="tel:144"><div class="n">144</div><div><div class="t">Sanität / Notfall</div><div class="s">Bei Verletzungen oder wenn du an Suizid denkst</div></div></a>
+  <div class="label">REDEN · RUND UM DIE UHR</div>
+  <a class="call" href="tel:143"><div class="n">143</div><div><div class="t">Die Dargebotene Hand</div><div class="s">Anonym, 24/7, auch Chat auf 143.ch</div></div></a>
+  <a class="call" href="tel:147"><div class="n">147</div><div><div class="t">Pro Juventute</div><div class="s">Für Kinder und Jugendliche, 24/7, auch per SMS und Chat</div></div></a>
+  <div class="label">BERATUNG & SCHUTZ</div>
+  <a class="call" href="https://www.opferhilfe-schweiz.ch" target="_blank" rel="noopener"><div class="n">↗</div><div><div class="t">Opferhilfe</div><div class="s">Kostenlos, vertraulich. Kann Anwaltskosten und Unterkunft übernehmen.</div></div></a>
+  <a class="call" href="https://www.kokes.ch/de/organisation/organisation-kanton" target="_blank" rel="noopener"><div class="n">↗</div><div><div class="t">KESB deines Kantons</div><div class="s">Wenn Kinder im Haushalt gefährdet sind: Gefährdungsmeldung</div></div></a>
+  <div class="card" style="margin-top:14px"><b>Wenn eine Stelle nicht hilft</b><p>Ruf die nächste an. Nicht jede Person dort ist gleich gut. Ein schlechtes Gespräch heisst nicht, dass es keine Hilfe gibt.</p></div>
+  <p class="note">Angaben ohne Gewähr. Nummern gelten für die Schweiz.</p>
+</section>
+
+<!-- FESTHALTEN -->
+<section class="view" id="log">
+  <div class="label">WAS IST PASSIERT?</div>
+  <p class="lead" style="font-size:15px">Schreib auf, was du erinnerst: kurz, mit Datum, so genau wie möglich. Das hilft bei einer Anzeige, beim Anwalt und bei der Befragung. Es bleibt nur auf diesem Gerät.</p>
+  <div id="form">
+    <label class="f" for="fDate">WANN (ungefähr reicht)</label>
+    <input id="fDate" placeholder="z. B. 12.01.2026 oder «Mitte Januar 2026»">
+    <label class="f" for="fWhat">WAS IST PASSIERT</label>
+    <textarea id="fWhat" placeholder="Was wurde gesagt oder getan? Womit? Wie lange?"></textarea>
+    <label class="f" for="fWhere">WO</label>
+    <input id="fWhere" placeholder="z. B. in der Wohnung, Küche">
+    <label class="f" for="fWho">WER WAR DABEI / HAT ETWAS GESEHEN</label>
+    <input id="fWho" placeholder="optional">
+    <label class="f" for="fHurt">FOLGEN (Verletzungen, Arzt, Angst …)</label>
+    <input id="fHurt" placeholder="optional">
+    <button class="btn" id="save">Festhalten</button>
+  </div>
+  <div class="label">DEIN PROTOKOLL <span id="cnt"></span></div>
+  <div id="entries"></div>
+  <button class="btn ghost noprint" id="print">Als PDF speichern / drucken</button>
+  <button class="btn ghost noprint" id="wipe" style="border-color:transparent;color:var(--text3)">Alles löschen</button>
+  <p class="note">Tipp: Wenn jemand dein Handy kontrolliert, nutze ein anderes Gerät oder lösche die Einträge nach dem Speichern als PDF.</p>
+</section>
+
+<!-- RECHTE -->
+<section class="view" id="rights">
+  <div class="label">DAS DARFST DU</div>
+  <div class="card"><b>Anzeige erstatten kostet nichts.</b><p>Bei der Polizei oder schriftlich bei der Staatsanwaltschaft.</p></div>
+  <div class="card"><b>Opferhilfe ist kostenlos.</b><p>Beratung, oft auch Anwalt, Therapie und Notunterkunft. Auch wenn du (noch) keine Anzeige machst.</p></div>
+  <div class="card"><b>Ein Anwalt kann gratis sein.</b><p>Mit wenig Geld kannst du unentgeltliche Rechtspflege beantragen (Art. 136 StPO).</p></div>
+  <div class="card"><b>Fristen beachten.</b><p>Leichtere Delikte werden nur auf Antrag verfolgt, und der Antrag muss innert 3 Monaten gestellt werden. Schwerere Taten wie Freiheitsberaubung, Nötigung oder Körperverletzung mit Gegenständen werden von Amtes wegen verfolgt. Deshalb: früh aufschreiben, früh beraten lassen.</p></div>
+  <div class="card"><b>Auch Familie ist nicht über dem Gesetz.</b><p>Einsperren, Schlagen, Drohen ist auch durch Eltern strafbar. Auch bei Erwachsenen.</p></div>
+  <div class="card"><b>Kinder im Haushalt?</b><p>Jede Person kann der KESB eine Gefährdungsmeldung machen.</p></div>
+  <p class="note">Keine Rechtsberatung. Lass deinen Fall von Opferhilfe oder einer Anwältin prüfen.</p>
+</section>
+
+<!-- DER WEG -->
+<section class="view" id="path">
+  <div class="label">VON ÜBERLEBEN ZU STARK</div>
+  <p class="lead" style="font-size:15px">Niemand springt vom Schmerz direkt zur Stärke. Es gibt Stufen. Markiere, wo du bist. Rückschritte sind normal.</p>
+  <div class="steps" id="steps"></div>
+  <div class="quote">
+    <p>Hol dir Hilfe. Es gibt starke Menschen.</p>
+    <p>Eines Tages wirst du stark genug sein, um anderen zu helfen gegen das Unrecht, das dir angetan wurde.</p>
+  </div>
+</section>
+
+<script>
+// Quick exit: replace this page in history and jump somewhere harmless.
+const leave = () => { try { localStorage.setItem('stark-tab', 'help'); } catch (e) {} location.replace('https://www.meteoschweiz.admin.ch'); };
+document.getElementById('exit').onclick = leave;
+let esc = 0; document.addEventListener('keydown', e => { if (e.key === 'Escape') { esc++; if (esc >= 2) leave(); setTimeout(() => esc = 0, 800); } });
+
+const $ = id => document.getElementById(id);
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+// tabs
+function tab(v) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === v));
+  try { localStorage.setItem('stark-tab', v); } catch (e) {}
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => tab(b.dataset.v));
+try { const t = localStorage.getItem('stark-tab'); if (t && $(t)) tab(t); } catch (e) {}
+
+// log
+let log = get('stark-log', []);
+function renderLog() {
+  const box = $('entries'); box.textContent = '';
+  $('cnt').textContent = log.length ? '· ' + log.length : '';
+  if (!log.length) { const e = document.createElement('p'); e.className = 'note'; e.textContent = 'Noch keine Einträge.'; box.append(e); return; }
+  log.forEach((it, i) => {
+    const d = document.createElement('div'); d.className = 'entry';
+    const a = document.createElement('div'); a.className = 'd'; a.textContent = (it.when || 'ohne Datum') + (it.where ? ' · ' + it.where : '');
+    const w = document.createElement('div'); w.className = 'w'; w.textContent = it.what;
+    const m = document.createElement('div'); m.className = 'm';
+    m.textContent = [it.who ? 'Dabei: ' + it.who : '', it.hurt ? 'Folgen: ' + it.hurt : '', 'notiert am ' + new Date(it.at).toLocaleDateString('de-CH')].filter(Boolean).join(' · ');
+    const x = document.createElement('button'); x.textContent = 'löschen';
+    x.onclick = () => { if (confirm('Diesen Eintrag löschen?')) { log.splice(i, 1); put('stark-log', log); renderLog(); } };
+    d.append(a, w, m, x); box.append(d);
+  });
+}
+$('save').onclick = () => {
+  const what = $('fWhat').value.trim(); if (!what) { $('fWhat').focus(); return; }
+  log.unshift({ when: $('fDate').value.trim(), what, where: $('fWhere').value.trim(), who: $('fWho').value.trim(), hurt: $('fHurt').value.trim(), at: Date.now() });
+  put('stark-log', log); ['fDate', 'fWhat', 'fWhere', 'fWho', 'fHurt'].forEach(id => $(id).value = ''); renderLog();
+};
+$('print').onclick = () => { tab('log'); setTimeout(() => window.print(), 100); };
+$('wipe').onclick = () => { if (log.length && confirm('Alle Einträge endgültig löschen?')) { log = []; put('stark-log', log); renderLog(); } };
+renderLog();
+
+// path
+const STEPS = [
+  ['Überleben', 'Du hältst durch. Das ist schon viel. Heute zählt nur: sicher sein, essen, schlafen.', 'Sicher für heute'],
+  ['Sicher', 'Du bist raus oder hast einen Plan, wie. Jemand weiss, was los ist.', 'Ich bin raus'],
+  ['Hilfe holen', 'Du redest mit Fachleuten: Opferhilfe, Therapie, Anwalt. Du musst das nicht allein tragen.', 'Ich habe Hilfe'],
+  ['Heilen', 'Der Schmerz kommt noch, aber er regiert nicht mehr. Trauma-Therapie, Bewegung, gute Leute.', 'Es wird leichter'],
+  ['Stark', 'Du baust dein eigenes Leben: Arbeit, Freunde, Ziele. Das Unrecht gehört zu deiner Geschichte, aber es schreibt sie nicht mehr.', 'Ich stehe'],
+  ['Anderen helfen', 'Du gibst weiter, was dir geholfen hat. Du bist jetzt einer der starken Menschen.', 'Ich helfe'],
+];
+let stage = get('stark-stage', 0);
+function renderPath() {
+  const box = $('steps'); box.textContent = '';
+  STEPS.forEach((s, i) => {
+    const d = document.createElement('div'); d.className = 'step' + (i < stage ? ' done' : i === stage ? ' on' : '');
+    const dot = document.createElement('div'); dot.className = 'dot'; dot.textContent = i < stage ? '✓' : i + 1;
+    const c = document.createElement('div');
+    const h = document.createElement('h3'); h.textContent = s[0];
+    const p = document.createElement('p'); p.textContent = s[1];
+    c.append(h, p);
+    if (i === stage) { const b = document.createElement('button'); b.textContent = s[2] + ' ✓'; b.onclick = () => { stage = Math.min(STEPS.length - 1, stage + 1); put('stark-stage', stage); renderPath(); }; c.append(b); }
+    if (i === stage && i > 0) { const b2 = document.createElement('button'); b2.textContent = '↩ zurück'; b2.style.marginLeft = '6px'; b2.onclick = () => { stage--; put('stark-stage', stage); renderPath(); }; c.append(b2); }
+    d.append(dot, c); box.append(d);
+  });
+}
+renderPath();
+</script>
+</body>
+</html>
