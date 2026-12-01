@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Anzeige schreiben · ARC Stark</title>
+<meta name="description" content="In 10 Minuten zur fertigen Strafanzeige: Fragen beantworten, Brief ausdrucken oder zur Polizei mitnehmen. Gratis, nichts verlässt dein Handy.">
+<meta property="og:title" content="Unrecht passiert? Schreib die Anzeige in 10 Minuten.">
+<meta property="og:description" content="Fragen beantworten → fertige Strafanzeige. Gratis, anonym, Schweiz.">
+<link rel="icon" href="/icon.png">
+<style>
+/* Layout: a form that walks you through, one card per question block; the finished letter appears below
+   as a real A4 page and is the only thing that prints. Same family as ARC Stark. */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#FAFAF8;--bg2:#F0EFEB;--border:#E0E0D8;--text:#1A1A1A;--text2:#5A5A58;--text3:#9A9A98;--red:#B5271E;--card:#fff;--ok:#1E7A45;
+--font:-apple-system,BlinkMacSystemFont,'Helvetica Neue','Segoe UI',sans-serif;--mono:'SF Mono','Fira Code','Courier New',monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0E0E0D;--bg2:#1A1A18;--border:#2C2C2A;--text:#F4F2EC;--text2:#A5A5A0;--text3:#6F6E69;--red:#D9472F;--card:#141413;--ok:#2BD96B}}
+html{background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{max-width:680px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 90px max(16px,env(safe-area-inset-left))}
+.bar{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:10px;padding:12px 0;background:var(--bg)}
+.bar .k{font:700 11px var(--mono);letter-spacing:.24em;color:var(--text3);flex:1}
+.bar a{font:700 12px var(--mono);color:var(--text2);text-decoration:none}
+h1{font-size:clamp(38px,10vw,60px);font-weight:900;letter-spacing:-.05em;line-height:.95;margin:18px 0 12px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--red)}
+.lead{color:var(--text2);font-size:17px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;margin-top:16px}
+.card h2{font-size:19px;font-weight:800;letter-spacing:-.02em;display:flex;gap:10px;align-items:baseline}
+.card h2 span{font:700 12px var(--mono);color:var(--red)}
+.card p.h{color:var(--text3);font-size:13px;margin-top:4px}
+label.f{display:block;font:700 11px var(--mono);letter-spacing:.14em;color:var(--text3);margin:14px 0 6px}
+input,textarea,select{width:100%;font:16px var(--font);color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:11px 12px;outline:none}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--red)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media (max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border);cursor:pointer}
+.ck:first-of-type{border-top:0}
+.ck input{width:22px;height:22px;flex:none;accent-color:var(--red);margin-top:1px}
+.ck b{display:block}.ck small{color:var(--text3);font-size:13px}
+.warn{background:color-mix(in srgb,var(--red) 10%,var(--card));border:1px solid var(--red);border-radius:10px;padding:14px 16px;margin-top:14px;line-height:1.45}
+.warn b{color:var(--red)}
+.btn{display:block;width:100%;min-height:54px;border-radius:28px;border:1.5px solid var(--red);background:var(--red);color:#fff;font:800 17px var(--font);cursor:pointer;margin-top:18px}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--border);font-weight:700}
+.out{margin-top:26px}
+.out h3{font:700 11px var(--mono);letter-spacing:.2em;color:var(--text3);margin:26px 0 10px}
+.paper{background:#fff;color:#111;border-radius:6px;padding:34px 30px;box-shadow:0 2px 14px rgba(0,0,0,.12);font:15px/1.5 'Helvetica Neue',Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.paper b{font-weight:700}
+.steps{list-style:none;counter-reset:s;display:grid;gap:8px;margin-top:10px}
+.steps li{counter-increment:s;padding:12px 14px 12px 46px;position:relative;background:var(--card);border:1px solid var(--border);border-radius:10px;line-height:1.45;color:var(--text2)}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:11px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font:700 12px var(--mono);display:grid;place-items:center}
+.note{color:var(--text3);font-size:13px;line-height:1.5;margin-top:12px}
+@media print{
+  body{max-width:none;padding:0;background:#fff}
+  .bar,header,form,.noprint,.out h3,.steps,.note{display:none!important}
+  .paper{box-shadow:none;border-radius:0;padding:18mm 20mm;font-size:11pt;page-break-after:always}
+  .paper.skip{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="bar"><span class="k">ARC STARK · ANZEIGE</span><a href="/stark">← ARC Stark</a></div>
+
+<header>
+  <h1>Unrecht passiert?<br><em>Schreib die Anzeige. Jetzt.</em></h1>
+  <p class="lead">Die meisten lassen es bleiben, weil sie nicht wissen, wie. Hier beantwortest du ein paar Fragen, und raus kommt ein fertiger Brief. Kostet nichts. Nichts verlässt dein Handy.</p>
+</header>
+
+<form id="f" autocomplete="on">
+  <section class="card">
+    <h2><span>1</span>Du</h2>
+    <div class="two">
+      <div><label class="f" for="me">NAME, VORNAME</label><input id="me" autocomplete="name"></div>
+      <div><label class="f" for="born">GEBURTSDATUM</label><input id="born" placeholder="TT.MM.JJJJ"></div>
+    </div>
+    <label class="f" for="addr">ADRESSE</label><input id="addr" placeholder="Strasse Nr., PLZ Ort" autocomplete="street-address">
+    <label class="f" for="tel">TELEFON</label><input id="tel" autocomplete="tel" inputmode="tel">
+  </section>
+
+  <section class="card">
+    <h2><span>2</span>Gegen wen?</h2>
+    <div class="two">
+      <div><label class="f" for="him">NAME DER PERSON</label><input id="him"></div>
+      <div><label class="f" for="rel">BEZIEHUNG ZU DIR</label><input id="rel" placeholder="z. B. meine Mutter, mein Ex-Partner"></div>
+    </div>
+    <label class="f" for="haddr">ADRESSE (falls bekannt)</label><input id="haddr">
+  </section>
+
+  <section class="card">
+    <h2><span>3</span>Was ist passiert?</h2>
+    <p class="h">Kreuz an, was zutrifft. Wir machen die Artikel daraus.</p>
+    <div id="acts"></div>
+  </section>
+
+  <section class="card">
+    <h2><span>4</span>Wann?</h2>
+    <div class="two">
+      <div><label class="f" for="from">VON (ungefähr)</label><input id="from" placeholder="z. B. Dezember 2024"></div>
+      <div><label class="f" for="to">BIS</label><input id="to" placeholder="z. B. 27.02.2026"></div>
+    </div>
+    <label class="f" for="last">LETZTER VORFALL (Datum)</label><input id="last" type="date">
+    <div id="deadline"></div>
+  </section>
+
+  <section class="card">
+    <h2><span>5</span>In deinen Worten</h2>
+    <p class="h">Kurz und konkret. Was, womit, wie oft. Keine Romane – die Details erzählst du bei der Befragung.</p>
+    <textarea id="facts" placeholder="Sie hat mich mehrmals mit dem Staubsaugerstiel geschlagen. Ich durfte die Wohnung nur verlassen, wenn sie es erlaubte."></textarea>
+    <label class="f" for="harm">FOLGEN (Verletzungen, Arzt, Klinik, Therapie)</label><input id="harm">
+    <label class="f" for="proof">BEWEISE (Polizeirapport, Arztbericht, Nachrichten, Fotos)</label><input id="proof">
+    <label class="f" for="wit">ZEUGEN (Namen)</label><input id="wit">
+  </section>
+
+  <section class="card">
+    <h2><span>6</span>Noch zwei Fragen</h2>
+    <label class="ck"><input type="checkbox" id="kids"><span><b>Es leben Kinder bei dieser Person.</b><small>Dann schreiben wir auch eine Gefährdungsmeldung an die KESB.</small></span></label>
+    <label class="ck"><input type="checkbox" id="poor" checked><span><b>Ich habe wenig Geld (z. B. Sozialhilfe, Lehre, Studium).</b><small>Dann beantragen wir einen Gratis-Anwalt (unentgeltliche Rechtspflege).</small></span></label>
+    <label class="f" for="canton">KANTON (wo es passiert ist)</label>
+    <select id="canton"></select>
+  </section>
+
+  <button class="btn" type="submit">Brief erstellen →</button>
+</form>
+
+<div class="out" id="out" hidden>
+  <h3>DEINE STRAFANZEIGE</h3>
+  <div class="paper" id="p1"></div>
+  <h3 id="h2k">GEFÄHRDUNGSMELDUNG AN DIE KESB</h3>
+  <div class="paper" id="p2"></div>
+  <button class="btn noprint" id="print">Drucken / als PDF speichern</button>
+  <button class="btn ghost noprint" id="copy">Text kopieren</button>
+  <h3>SO GEHT'S WEITER</h3>
+  <ol class="steps">
+    <li><b>Kein Drucker?</b> Geh mit dem Handy auf einen <b>Polizeiposten</b> und sag: «Ich will Anzeige erstatten.» Zeig den Text. Die Polizei nimmt es auf, du unterschreibst dort.</li>
+    <li><b>Oder per Post:</b> ausdrucken, unterschreiben, Kopie behalten, <b>eingeschrieben</b> an die Staatsanwaltschaft deines Kantons. Quittung aufbewahren.</li>
+    <li><b>Hol dir Hilfe dazu:</b> Die Opferhilfe berät gratis und kann dir einen Anwalt vermitteln. Eine Stelle nützt nichts? Ruf die nächste an.</li>
+    <li><b>Danach:</b> Du wirst zur Befragung eingeladen. Dort erzählst du alles. Bleib bei der Wahrheit, auch bei unbequemen Dingen.</li>
+  </ol>
+  <p class="note">Keine Rechtsberatung. Lass den Brief wenn möglich von der Opferhilfe oder einer Anwältin prüfen. In akuter Gefahr: 117. Reden, anonym, 24/7: 143.</p>
+</div>
+
+<script>
+const SENT = {
+  lock: 'hat mich eingesperrt bzw. daran gehindert, die Wohnung zu verlassen.',
+  hitobj: 'hat mich mit Gegenständen geschlagen.',
+  hurt: 'hat mich dabei verletzt.',
+  hit: 'hat mich geschlagen, gestossen oder gepackt.',
+  threat: 'hat mich ernsthaft bedroht.',
+  force: 'hat mich zu Handlungen gezwungen bzw. daran gehindert, zur Schule oder Arbeit zu gehen, Freunde zu treffen oder Sport zu machen.',
+  money: 'hat mir mein Geld, meine Karte oder meine Papiere gegen meinen Willen weggenommen oder kontrolliert.',
+  insult: 'hat mich beschimpft und beleidigt.',
+};
+const ACTS = [
+  ['lock','Ich wurde eingesperrt oder durfte nicht weg.','Freiheitsberaubung (Art. 183 StGB)',1],
+  ['hitobj','Ich wurde mit einem Gegenstand geschlagen oder verletzt.','Körperverletzung mit gefährlichem Gegenstand (Art. 123 Ziff. 2 StGB)',1],
+  ['hurt','Ich wurde verletzt (Blutergüsse, Wunden, Brüche).','Körperverletzung (Art. 123 StGB)',0],
+  ['hit','Ich wurde geschlagen, gestossen, gepackt.','Tätlichkeiten (Art. 126 StGB)',0],
+  ['threat','Ich wurde ernsthaft bedroht.','Drohung (Art. 180 StGB)',0],
+  ['force','Ich wurde zu etwas gezwungen oder an etwas gehindert (Schule, Arbeit, Freunde, Sport).','Nötigung (Art. 181 StGB)',1],
+  ['money','Mein Geld, meine Karte oder Papiere wurden mir gegen meinen Willen weggenommen oder kontrolliert.','Nötigung (Art. 181 StGB), allenfalls weitere Vermögensdelikte',1],
+  ['insult','Ich wurde beschimpft oder beleidigt.','Beschimpfung (Art. 177 StGB)',0],
+];
+// 1 = von Amtes wegen verfolgt; 0 = (in der Regel) nur auf Antrag innert 3 Monaten
+const CANTONS = ['Aargau','Appenzell Ausserrhoden','Appenzell Innerrhoden','Basel-Landschaft','Basel-Stadt','Bern','Freiburg','Genf','Glarus','Graubünden','Jura','Luzern','Neuenburg','Nidwalden','Obwalden','Schaffhausen','Schwyz','Solothurn','St. Gallen','Tessin','Thurgau','Uri','Waadt','Wallis','Zug','Zürich'];
+const $ = id => document.getElementById(id);
+ACTS.forEach(([k,t,law]) => { const l=document.createElement('label'); l.className='ck'; l.innerHTML=`<input type="checkbox" data-k="${k}"><span><b></b><small></small></span>`; l.querySelector('b').textContent=t; l.querySelector('small').textContent=law; $('acts').append(l); });
+CANTONS.forEach(c => { const o=document.createElement('option'); o.textContent=c; if(c==='Bern') o.selected=true; $('canton').append(o); });
+
+// remember the form on this device only (handy if you write it in two goes)
+const KEY='stark-anzeige';
+const FIELDS=['me','born','addr','tel','him','rel','haddr','from','to','last','facts','harm','proof','wit','canton'];
+try { const d=JSON.parse(localStorage.getItem(KEY)||'{}'); FIELDS.forEach(k=>{ if(d[k]!=null) $(k).value=d[k]; }); (d.acts||[]).forEach(k=>{ const c=document.querySelector(`[data-k="${k}"]`); if(c) c.checked=true; }); if(d.kids) $('kids').checked=true; if(d.poor===false) $('poor').checked=false; } catch(e) {}
+function store(){ try { const d={}; FIELDS.forEach(k=>d[k]=$(k).value); d.acts=[...document.querySelectorAll('[data-k]:checked')].map(c=>c.dataset.k); d.kids=$('kids').checked; d.poor=$('poor').checked; localStorage.setItem(KEY,JSON.stringify(d)); } catch(e) {} }
+$('f').addEventListener('input',()=>{ store(); deadline(); });
+
+function deadline(){
+  const box=$('deadline'); box.textContent='';
+  const v=$('last').value; if(!v) return;
+  const days=Math.floor((Date.now()-new Date(v).getTime())/864e5);
+  const chosen=[...document.querySelectorAll('[data-k]:checked')].map(c=>ACTS.find(a=>a[0]===c.dataset.k));
+  const onlyAntrag=chosen.filter(a=>!a[3]), official=chosen.filter(a=>a[3]);
+  const w=document.createElement('div'); w.className='warn';
+  if(days<=90) w.innerHTML=`<b>Noch ${90-days} Tage.</b> Leichtere Delikte (Tätlichkeiten, einfache Körperverletzung, Beschimpfung, Drohung) werden nur verfolgt, wenn du innert 3 Monaten Anzeige machst. Nicht warten.`;
+  else if(onlyAntrag.length && !official.length) w.innerHTML=`<b>Achtung, mehr als 3 Monate her.</b> Für die angekreuzten Delikte ist die Frist für den Strafantrag wahrscheinlich abgelaufen. Lass es trotzdem von der Opferhilfe prüfen – oft gibt es schwerere Delikte, die von Amtes wegen verfolgt werden.`;
+  else if(official.length) w.innerHTML=`<b>Mehr als 3 Monate her – trotzdem machen.</b> ${official.map(a=>a[2].split(' (')[0]).join(', ')} wird von Amtes wegen verfolgt. Dafür gilt die 3-Monats-Frist nicht.`;
+  else return;
+  box.append(w);
+}
+deadline();
+
+const v = id => $(id).value.trim();
+const or = (x, alt) => x || alt;
+function fmtDate(){ return new Date().toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+
+$('f').addEventListener('submit', e => {
+  e.preventDefault(); store();
+  const chosen=[...document.querySelectorAll('[data-k]:checked')].map(c=>ACTS.find(a=>a[0]===c.dataset.k));
+  if(!v('me')||!v('him')||!chosen.length){ const miss=!v('me')?'me':!v('him')?'him':null; if(miss){ $(miss).focus(); return; } document.querySelector('[data-k]').focus(); return; }
+  const laws=[...new Set(chosen.map(a=>a[2]))];
+  const place=(v('addr').split(',').pop()||'').replace(/\d{4}\s*/,'').trim() || '[Ort]';
+  const kids=$('kids').checked, poor=$('poor').checked;
+  const head=`${v('me')}${v('born')?' · geb. '+v('born'):''}${v('addr')?' · '+v('addr'):''}${v('tel')?' · '+v('tel'):''}`;
+  const period = v('from')||v('to') ? `Im Zeitraum ${v('from')?'von '+v('from'):''}${v('to')?' bis '+v('to'):''}` : 'In der Vergangenheit';
+  const ant = ['Es sei ein Strafverfahren gegen die beschuldigte Person zu eröffnen.',
+    'Ich konstituiere mich als Privatkläger im Straf- und Zivilpunkt und verlange Genugtuung.'];
+  if (poor) ant.push('Ich beantrage die unentgeltliche Rechtspflege und einen unentgeltlichen Rechtsbeistand (Art. 136 StPO).');
+  if (v('wit')) ant.push('Die genannten Zeugen seien zu befragen.');
+  if (kids) ant.push('Die KESB sei über die im Haushalt lebenden Kinder zu informieren.');
+  ant.push('Ich ersuche um Information über den Verfahrensstand.');
+  const antr = ant.map((x,i)=>(i+1)+'. '+x).join('\n');
+  let a = `${head}
+
+Staatsanwaltschaft des Kantons ${v('canton')}
+[Adresse der zuständigen Staatsanwaltschaft – oder beim Polizeiposten abgeben]
+
+${place}, ${fmtDate()}
+
+<b>Strafanzeige gegen ${v('him')}</b>
+${v('him')}${v('haddr')?', '+v('haddr'):''}${v('rel')?' – '+v('rel'):''}
+
+Sehr geehrte Damen und Herren
+
+Hiermit erstatte ich Strafanzeige gegen ${v('him')} wegen
+${laws.map(l=>'– '+l).join('\n')}
+– sowie aller weiteren in Frage kommenden Delikte.
+
+<b>Sachverhalt</b>
+${period}, wiederholt: ${chosen.map(c=>v('him')+' '+SENT[c[0]]).join(' ')}
+${v('facts')}
+
+${v('harm')?'<b>Folgen</b>\n'+v('harm')+'\n\n':''}<b>Beweise und Zeugen</b>
+${or(v('proof'),'Meine eigene Aussage.')}${v('wit')?'\nZeugen: '+v('wit'):''}
+
+<b>Anträge</b>
+${antr}
+
+Freundliche Grüsse
+
+
+________________________
+${v('me')}`;
+  $('p1').innerHTML = a.replace(/&/g,'&amp;').replace(/<(?!\/?b>)/g,'&lt;');
+  if(kids){
+    const k = `${head}
+
+KESB des Wohnorts der Kinder
+[Adresse – zuständig ist die KESB am Wohnort der Kinder]
+
+${place}, ${fmtDate()}
+
+<b>Gefährdungsmeldung</b>
+Betroffen: die Kinder im Haushalt von ${v('him')}${v('haddr')?', '+v('haddr'):''}
+
+Sehr geehrte Damen und Herren
+
+Ich melde eine Gefährdung der Kinder im Haushalt von ${v('him')}.
+
+${v('him')} hat mir gegenüber Folgendes getan: ${chosen.map(c=>c[2].split(' (')[0]).join(', ')}. ${v('facts')}
+Ich habe am ${fmtDate()} Strafanzeige bei der Staatsanwaltschaft des Kantons ${v('canton')} erstattet.
+
+Die Kinder leben weiterhin in diesem Haushalt. Was mir passiert ist, kann ihnen passieren.
+
+<b>Ich bitte Sie</b>
+1. die Situation der Kinder abzuklären – direkt mit den Kindern und durch Fachpersonen, nicht nur im Gespräch mit den Eltern,
+2. die Akten der Staatsanwaltschaft beizuziehen,
+3. mir den Eingang dieser Meldung innert 10 Tagen schriftlich zu bestätigen.
+
+Freundliche Grüsse
+
+
+________________________
+${v('me')}`;
+    $('p2').innerHTML = k.replace(/&/g,'&amp;').replace(/<(?!\/?b>)/g,'&lt;');
+    $('p2').classList.remove('skip'); $('p2').hidden=false; $('h2k').hidden=false;
+  } else { $('p2').hidden=true; $('p2').classList.add('skip'); $('h2k').hidden=true; }
+  $('out').hidden=false;
+  $('out').scrollIntoView({behavior:'smooth'});
+});
+$('print').onclick = () => window.print();
+$('copy').onclick = async () => {
+  const t = $('p1').innerText + ($('p2').hidden ? '' : '\n\n\n' + $('p2').innerText);
+  try { await navigator.clipboard.writeText(t); $('copy').textContent='✓ Kopiert'; } catch(e) { const r=document.createRange(); r.selectNodeContents($('p1')); getSelection().removeAllRanges(); getSelection().addRange(r); }
+};
+</script>
+</body>
+</html>

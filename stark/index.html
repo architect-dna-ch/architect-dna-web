@@ -126,6 +126,7 @@ input:focus,textarea:focus{border-color:var(--red)}
 <!-- RECHTE -->
 <section class="view" id="rights">
   <div class="label">DAS DARFST DU</div>
+  <a class="call urgent" href="/anzeige" style="margin-bottom:12px"><div class="n">✍︎</div><div><div class="t">Anzeige schreiben, in 10 Minuten</div><div class="s">Fragen beantworten → fertiger Brief für Polizei oder Staatsanwaltschaft</div></div></a>
   <div class="card"><b>Anzeige erstatten kostet nichts.</b><p>Bei der Polizei oder schriftlich bei der Staatsanwaltschaft.</p></div>
   <div class="card"><b>Opferhilfe ist kostenlos.</b><p>Beratung, oft auch Anwalt, Therapie und Notunterkunft. Auch wenn du (noch) keine Anzeige machst.</p></div>
   <div class="card"><b>Ein Anwalt kann gratis sein.</b><p>Mit wenig Geld kannst du unentgeltliche Rechtspflege beantragen (Art. 136 StPO).</p></div>
@@ -266,8 +267,8 @@ function renderChecks() {
     q.innerHTML = '<p>Das sind Warnzeichen. Wegschauen macht sie nicht kleiner.</p><p>Passiert es nochmal: aufschreiben und mit jemandem reden. Nicht erst, wenn es knallt.</p>';
   }
   const go = document.createElement('div'); go.style.display = 'grid'; go.style.gap = '8px'; go.style.marginTop = '14px';
-  [['Wen kann ich anrufen? →', 'help'], ['Festhalten, was passiert →', 'log'], ['Welche Rechte habe ich? →', 'rights']].forEach(([t, v]) => {
-    const b = document.createElement('button'); b.className = 'btn'; b.style.marginTop = '0'; b.textContent = t; b.onclick = () => { tab(v); scrollTo(0, 0); }; go.append(b);
+  [['Wen kann ich anrufen? →', 'help'], ['Festhalten, was passiert →', 'log'], ['Welche Rechte habe ich? →', 'rights'], ['Anzeige schreiben →', '@anzeige']].forEach(([t, v]) => {
+    const b = document.createElement('button'); b.className = 'btn'; b.style.marginTop = '0'; b.textContent = t; b.onclick = () => { if (v[0] === '@') { location.href = '/' + v.slice(1); return; } tab(v); scrollTo(0, 0); }; go.append(b);
   });
   out.append(q, go);
 }
