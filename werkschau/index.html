@@ -65,6 +65,10 @@ h2{font:800 clamp(30px,6.4vw,46px)/1 var(--display);letter-spacing:-.03em;margin
 .app h3{font:800 24px/1.05 var(--display);letter-spacing:-.02em;margin-top:10px}
 .app p{font-size:15px;line-height:1.45;margin-top:6px;color:rgba(29,27,44,.78)}
 .app .go{display:inline-block;margin-top:12px;font:700 13px var(--body);background:rgba(29,27,44,.9);color:#fff;padding:7px 12px;border-radius:999px}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.thumbs:empty{display:none}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:3px solid #fff;display:block;background:rgba(255,255,255,.5)}
+.thumbs img:nth-child(odd){transform:rotate(-2deg)}.thumbs img:nth-child(even){transform:rotate(2deg)}
 .c1{background:#FFE36E}.c2{background:#FFC2D8}.c3{background:#BFE9D3}.c4{background:#CFDBFF}.c5{background:#FFD3C7}.c6{background:#E3D3F5}
 
 /* serious note */
@@ -116,7 +120,7 @@ footer a{color:var(--ink2)}
       <a class="app c2" href="/ironie"><div class="ic">😅</div><h3>ARC Ironie</h3><p>Plan vs. Realität. «Heute früh schlafen» → «3 Uhr, noch wach». Als Karte für deine Story.</p><span class="go">Karte machen →</span></a>
       <a class="app c3" href="/lernkit"><div class="ic">📚</div><h3>Lernkit</h3><p>Notenrechner, Fokus-Timer, Prüfungsplan. Für die Woche, in der alles gleichzeitig kommt.</p><span class="go">Lernen →</span></a>
       <a class="app c4" href="/sign"><div class="ic">✍️</div><h3>ARC Sign</h3><p>Mietvertrag oder Formular als PDF unterschreiben, ohne Drucker. Die Datei bleibt auf deinem Handy.</p><span class="go">Unterschreiben →</span></a>
-      <a class="app c5" href="/social-mediathek"><div class="ic">📷</div><h3>Social-Mediathek</h3><p>Für alle, die mit echter Kamera fotografieren: deine Galerie, mit Beweis, dass es kein Handyfoto ist.</p><span class="go">Galerie ansehen →</span></a>
+      <a class="app c5" href="/social-mediathek/muh4rrrem"><div class="ic">📷</div><h3>Social-Mediathek</h3><p>Für alle, die mit echter Kamera fotografieren: deine Galerie, mit Beweis, dass es kein Handyfoto ist. Beispiel: meine.</p><div class="thumbs" id="thumbs" aria-hidden="true"></div><span class="go">Meine Galerie ansehen →</span></a>
       <a class="app c6" href="/steer"><div class="ic">🌀</div><h3>ARC Steer</h3><p>Kopf zu laut, Gedanken drehen sich? 90 Sekunden: atmen, umschauen, bewegen. Dann weiter.</p><span class="go">Raussteigen →</span></a>
     </div>
   </section>
@@ -153,5 +157,15 @@ footer a{color:var(--ink2)}
     <a href="/werkschau/tech">Für Tech-Leute: die ausführliche Werkschau</a>
   </footer>
 </div>
+<script>
+// a peek into the real gallery: the four newest camera photos
+fetch('/api/portfolio?u=muh4rrrem').then(r => r.ok ? r.json() : null).then(d => {
+  if (!d || !d.photos) return;
+  const box = document.getElementById('thumbs');
+  d.photos.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 4).forEach(p => {
+    const i = new Image(); i.src = p.url; i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; box.append(i);
+  });
+}).catch(() => {});
+</script>
 </body>
 </html>
