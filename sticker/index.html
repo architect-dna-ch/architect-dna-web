@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ARC Sticker Studio</title>
+<meta name="description" content="Eigene Sticker gestalten: Text, Form, Farbe, weisser Rand. Als PNG speichern oder als Bogen zum Drucken.">
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@500;700&display=swap">
+<style>
+/* Layout: a cutting mat. The sticker sits big in the middle on a green grid; the controls below
+   are chunky, thumb-sized, and every change shows at once. */
+:root{
+  --mat:#1F6B4F; --mat2:#24785A; --grid:rgba(255,255,255,.08);
+  --ink:#F4F2EC; --ink2:#C9D8CF; --panel:#14251E; --line:#2E4A3D; --hot:#FFD23F;
+  --display:'Bricolage Grotesque','Archivo Black',Arial,sans-serif; --body:'Inter',-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--panel);color:var(--ink);font:15px/1.5 var(--body)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-block:14px 60px}
+header{display:flex;align-items:center;gap:10px;padding-block:6px 14px}
+header h1{font:800 26px var(--display);letter-spacing:-.02em;flex:1}
+header a{color:var(--ink2);font-size:13px;text-decoration:none}
+.mat{background-color:var(--mat);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border-radius:18px;display:grid;place-items:center;padding:18px;aspect-ratio:1/1;max-height:62vh;margin-inline:auto;width:100%}
+#cv{width:100%;height:100%;max-width:520px;max-height:520px;object-fit:contain;touch-action:none;cursor:grab}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.lab{font:700 11px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);margin-top:18px}
+textarea{width:100%;margin-top:8px;min-height:64px;font:800 20px/1.2 var(--display);color:var(--ink);background:#0E1A15;border:2px solid var(--line);border-radius:14px;padding:12px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--hot)}
+.chip{border:2px solid var(--line);background:#0E1A15;color:var(--ink);border-radius:12px;padding:9px 12px;font:700 14px var(--body);cursor:pointer;min-width:44px;min-height:44px}
+.chip.on{border-color:var(--hot);color:var(--hot)}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid #fff;cursor:pointer;box-shadow:0 0 0 2px transparent}
+.sw.on{box-shadow:0 0 0 3px var(--hot)}
+input[type=range]{width:100%;accent-color:var(--hot);margin-top:8px}
+.big{flex:1;min-height:52px;border-radius:26px;border:0;font:800 16px var(--body);cursor:pointer}
+.b1{background:var(--hot);color:#1B1B1B}.b2{background:#fff;color:#1B1B1B}.b3{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin-top:10px}
+.set img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--mat);border-radius:12px;cursor:pointer;padding:4px}
+.note{color:var(--ink2);font-size:13px;margin-top:8px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Sticker Studio</h1><a href="/werkschau">architect-dna.ch</a></header>
+
+  <div class="mat"><canvas id="cv" width="1200" height="1200" aria-label="Vorschau deines Stickers"></canvas></div>
+  <p class="note">Ziehen = drehen.</p>
+
+  <div class="lab">Text (Enter = neue Zeile)</div>
+  <textarea id="txt" maxlength="60">KING
+MODE 👑</textarea>
+
+  <div class="lab">Form</div>
+  <div class="row" id="shapes"></div>
+
+  <div class="lab">Farbe</div>
+  <div class="row" id="fills"></div>
+
+  <div class="lab">Schrift</div>
+  <div class="row" id="inks"></div>
+
+  <div class="lab">Weisser Rand</div>
+  <input type="range" id="border" min="0" max="60" value="34" aria-label="Randbreite">
+
+  <div class="row" style="margin-top:20px">
+    <button class="big b3" id="dice">🎲 Zufall</button>
+    <button class="big b2" id="add">+ Zum Set</button>
+    <button class="big b1" id="save">PNG speichern</button>
+  </div>
+
+  <div class="lab">Dein Set <span id="cnt"></span></div>
+  <div class="set" id="set"></div>
+  <div class="row" style="margin-top:14px">
+    <button class="big b1" id="sheet">Druckbogen A4 (PNG)</button>
+  </div>
+  <p class="note">Tipp: Den Druckbogen bei einem Online-Stickerdruck hochladen und «Konturschnitt» wählen. Der weisse Rand ist schon drin.</p>
+</div>
+
+<script>
+const SHAPES = [['pill','Pille'],['circle','Kreis'],['burst','Burst'],['star','Stern'],['hex','Hexagon'],['shield','Schild'],['tag','Label'],['ticket','Ticket'],['bubble','Sprechblase'],['rect','Rechteck']];
+const FILLS = ['#FFD23F','#FF5A3C','#FF8FB8','#7B2FF7','#2D5BFF','#00C2A8','#2BD96B','#FF7A00','#1A1A1A','#F4F2EC'];
+const INKS = ['#1A1A1A','#FFFFFF','#E5472F','#FFD23F','#2D5BFF'];
+const st = { text:'KING\nMODE 👑', shape:'star', fill:'#FFD23F', ink:'#1A1A1A', border:34, rot:-6 };
+let set = []; try { set = JSON.parse(localStorage.getItem('sticker-set')) || []; } catch (e) {}
+const $ = id => document.getElementById(id);
+
+function star(p, n, R, r){ for(let i=0;i<n*2;i++){ const a=Math.PI*i/n-Math.PI/2, k=i%2?r:R; i?p.lineTo(Math.cos(a)*k,Math.sin(a)*k):p.moveTo(Math.cos(a)*k,Math.sin(a)*k);} p.closePath(); }
+function poly(p, n, R){ for(let i=0;i<n;i++){ const a=2*Math.PI*i/n-Math.PI/2; i?p.lineTo(Math.cos(a)*R,Math.sin(a)*R):p.moveTo(Math.cos(a)*R,Math.sin(a)*R);} p.closePath(); }
+function rr(p,x,y,w,h,r){ p.moveTo(x+r,y); p.arcTo(x+w,y,x+w,y+h,r); p.arcTo(x+w,y+h,x,y+h,r); p.arcTo(x,y+h,x,y,r); p.arcTo(x,y,x+w,y,r); p.closePath(); }
+function path(shape, W, H){
+  const p = new Path2D(), hw=W/2, hh=H/2;
+  switch(shape){
+    case 'pill': rr(p,-hw,-hh,W,H,hh); break;
+    case 'rect': rr(p,-hw,-hh,W,H,40); break;
+    case 'circle': p.arc(0,0,hw,0,Math.PI*2); break;
+    case 'burst': star(p,16,hw,hw*.84); break;
+    case 'star': star(p,5,hw,hw*.55); break;
+    case 'hex': poly(p,6,hw); break;
+    case 'tag': { const n=hh*.7; p.moveTo(-hw+n,-hh); p.lineTo(hw,-hh); p.lineTo(hw,hh); p.lineTo(-hw+n,hh); p.lineTo(-hw,0); p.closePath(); break; }
+    case 'ticket': { const b=hh*.28; p.moveTo(-hw,-hh); p.lineTo(hw,-hh); p.lineTo(hw,-b); p.arc(hw,0,b,-Math.PI/2,Math.PI/2,true); p.lineTo(hw,hh); p.lineTo(-hw,hh); p.lineTo(-hw,b); p.arc(-hw,0,b,Math.PI/2,-Math.PI/2,true); p.closePath(); break; }
+    case 'bubble': { rr(p,-hw,-hh*.85,W,hh*1.45,hh*.5); p.moveTo(-hw*.35,hh*.55); p.lineTo(-hw*.55,hh); p.lineTo(-hw*.05,hh*.55); p.closePath(); break; }
+    case 'shield': { p.moveTo(0,-hh); p.lineTo(hw,-hh*.7); p.lineTo(hw*.88,hh*.2); p.quadraticCurveTo(hw*.6,hh*.75,0,hh); p.quadraticCurveTo(-hw*.6,hh*.75,-hw*.88,hh*.2); p.lineTo(-hw,-hh*.7); p.closePath(); break; }
+  }
+  return p;
+}
+function draw(ctx, s, size, withShadow){
+  const wide = ['pill','rect','tag','ticket'].includes(s.shape);
+  const W = size*.78, H = wide ? W*.6 : W;
+  const p = path(s.shape, W, H);
+  ctx.save(); ctx.translate(size/2, size/2); ctx.rotate(s.rot*Math.PI/180);
+  ctx.lineJoin = 'round';
+  if (withShadow) { ctx.save(); ctx.translate(size*.012, size*.02); ctx.fillStyle='rgba(0,0,0,.28)'; ctx.lineWidth=s.border*size/600; ctx.strokeStyle='rgba(0,0,0,.28)'; ctx.fill(p); if (s.border) ctx.stroke(p); ctx.restore(); }
+  if (s.border) { ctx.lineWidth = s.border*size/600; ctx.strokeStyle = '#fff'; ctx.stroke(p); }
+  ctx.fillStyle = s.fill; ctx.fill(p);
+  ctx.save(); ctx.scale(.9,.9); ctx.lineWidth = size/300; ctx.strokeStyle = s.ink+'55'; ctx.stroke(p); ctx.restore();
+  const lines = (s.text||' ').split('\n').filter((l,i,a)=>l.length||a.length===1);
+  const box = W * (wide ? .82 : .64);
+  let ts = H*.78/(lines.length*1.12);
+  ctx.font = `800 ${ts}px 'Bricolage Grotesque', Arial, sans-serif`;
+  const widest = Math.max(...lines.map(l=>ctx.measureText(l).width));
+  if (widest > box) { ts *= box/widest; ctx.font = `800 ${ts}px 'Bricolage Grotesque', Arial, sans-serif`; }
+  ctx.fillStyle = s.ink; ctx.textAlign='center'; ctx.textBaseline='middle';
+  const lh = ts*1.05, y0 = -lh*(lines.length-1)/2;
+  lines.forEach((l,i)=>ctx.fillText(l,0,y0+i*lh));
+  ctx.restore();
+}
+const cv = $('cv'), ctx = cv.getContext('2d');
+function render(){ ctx.clearRect(0,0,cv.width,cv.height); draw(ctx, st, cv.width, true); }
+function png(s, size){ const c=document.createElement('canvas'); c.width=c.height=size; draw(c.getContext('2d'), s, size, false); return c; }
+function download(canvas, name){ canvas.toBlob(b=>{ const u=URL.createObjectURL(b), a=document.createElement('a'); a.href=u; a.download=name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),2000); },'image/png'); }
+
+// controls
+SHAPES.forEach(([k,l])=>{ const b=document.createElement('button'); b.className='chip'; b.textContent=l; b.dataset.k=k; b.onclick=()=>{st.shape=k; sync();}; $('shapes').append(b); });
+FILLS.forEach(c=>{ const b=document.createElement('button'); b.className='sw'; b.style.background=c; b.setAttribute('aria-label','Farbe '+c); b.dataset.c=c; b.onclick=()=>{st.fill=c; if(c==='#1A1A1A'&&st.ink==='#1A1A1A') st.ink='#FFD23F'; sync();}; $('fills').append(b); });
+INKS.forEach(c=>{ const b=document.createElement('button'); b.className='sw'; b.style.background=c; b.setAttribute('aria-label','Schrift '+c); b.dataset.c=c; b.onclick=()=>{st.ink=c; sync();}; $('inks').append(b); });
+$('txt').oninput = e => { st.text = e.target.value; render(); };
+$('border').oninput = e => { st.border = +e.target.value; render(); };
+function sync(){
+  document.querySelectorAll('#shapes .chip').forEach(b=>b.classList.toggle('on',b.dataset.k===st.shape));
+  document.querySelectorAll('#fills .sw').forEach(b=>b.classList.toggle('on',b.dataset.c===st.fill));
+  document.querySelectorAll('#inks .sw').forEach(b=>b.classList.toggle('on',b.dataset.c===st.ink));
+  $('txt').value = st.text; $('border').value = st.border; render();
+}
+// drag to rotate
+let drag=null;
+cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,r:st.rot}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove',e=>{ if(!drag) return; st.rot=Math.max(-30,Math.min(30,drag.r+(e.clientX-drag.x)/6)); render(); });
+cv.addEventListener('pointerup',()=>drag=null);
+
+const WORDS = ['BUILT\nDIFFERENT','LATE START\nFAST FINISH','NO TEMPLATE','STAY\nCURIOUS','BOXER ·\nBUILDER','1 OF 1','KEEP\nSHIPPING','BERN 🐻','DARK MODE\nONLY','UX SNIPER 🎯','PING PONG\nKING 🏓','QUIET MIND\nIS A FLEX'];
+$('dice').onclick=()=>{ const r=a=>a[Math.floor(Math.random()*a.length)];
+  st.shape=r(SHAPES)[0]; st.fill=r(FILLS); st.ink = ['#1A1A1A','#2D5BFF','#7B2FF7'].includes(st.fill) ? '#FFFFFF' : r(['#1A1A1A','#FFFFFF','#1A1A1A']); if(st.ink===st.fill) st.ink='#1A1A1A';
+  st.text=r(WORDS); st.rot=Math.round((Math.random()-.5)*24); sync(); };
+$('save').onclick=()=>download(png(st,1200),'sticker.png');
+function saveSet(){ try{ localStorage.setItem('sticker-set', JSON.stringify(set)); }catch(e){} }
+function renderSet(){
+  const box=$('set'); box.textContent=''; $('cnt').textContent = set.length ? '· '+set.length : '';
+  set.forEach((s,i)=>{ const img=new Image(); img.src=png(s,240).toDataURL(); img.alt=s.text; img.title='Antippen = bearbeiten, lange drücken = löschen';
+    img.onclick=()=>{ Object.assign(st, s); sync(); scrollTo({top:0,behavior:'smooth'}); };
+    let t; img.onpointerdown=()=>{ t=setTimeout(()=>{ set.splice(i,1); saveSet(); renderSet(); },650); }; img.onpointerup=img.onpointerleave=()=>clearTimeout(t);
+    box.append(img); });
+}
+$('add').onclick=()=>{ set.push({...st}); saveSet(); renderSet(); };
+$('sheet').onclick=()=>{
+  const list = set.length ? set : [st];
+  const W=2480, H=3508, cols=4, cell=W/cols, rows=Math.floor(H/cell);
+  const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  for(let i=0;i<cols*rows;i++){ const s=list[i%list.length], img=png(s,Math.floor(cell)); x.drawImage(img,(i%cols)*cell,Math.floor(i/cols)*cell); }
+  download(c,'sticker-bogen-a4.png');
+};
+document.fonts && document.fonts.ready.then(render);
+sync(); renderSet();
+</script>
+</body>
+</html>
