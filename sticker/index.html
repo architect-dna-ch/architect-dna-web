@@ -75,9 +75,13 @@ MODE 👑</textarea>
 
   <div class="lab">Dein Set <span id="cnt"></span></div>
   <div class="set" id="set"></div>
-  <div class="row" style="margin-top:14px">
-    <button class="big b1" id="sheet">Druckbogen A4 (PNG)</button>
+  <div class="lab">Wallpaper aus deinem Set</div>
+  <div class="row" id="wbg"></div>
+  <div class="row" style="margin-top:12px">
+    <button class="big b2" id="wall">📱 Wallpaper machen</button>
+    <button class="big b1" id="sheet">Druckbogen A4</button>
   </div>
+  <div id="wallPrev" style="margin-top:12px"></div>
   <p class="note">Tipp: Den Druckbogen bei einem Online-Stickerdruck hochladen und «Konturschnitt» wählen. Der weisse Rand ist schon drin.</p>
 </div>
 
@@ -166,6 +170,32 @@ function renderSet(){
     box.append(img); });
 }
 $('add').onclick=()=>{ set.push({...st}); saveSet(); renderSet(); };
+// wallpaper: phone-sized, clock zone at the top kept free, stickers scattered in a loose grid
+const WBG = [['#1E1F22','Graphit'],['#1F6B4F','Matte'],['#000000','Schwarz'],['#F3F4FB','Hell'],['#2D1B4E','Nacht']];
+let wbg = WBG[0][0];
+WBG.forEach(([c,l])=>{ const b=document.createElement('button'); b.className='chip'+(c===wbg?' on':''); b.textContent=l; b.onclick=()=>{ wbg=c; document.querySelectorAll('#wbg .chip').forEach(x=>x.classList.toggle('on',x===b)); }; $('wbg').append(b); });
+function makeWall(){
+  const list = set.length ? set : [st];
+  const W=1440, H=3120, top=H*.28, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  x.fillStyle=wbg; x.fillRect(0,0,W,H);
+  const cols=3, rows=5, cw=W/cols, ch=(H-top)/rows;
+  let k=0; const order=[...list].sort(()=>Math.random()-.5);
+  for(let r=0;r<rows;r++) for(let q=0;q<cols;q++){
+    const s={...order[k++%order.length], rot:Math.round((Math.random()-.5)*28)};
+    const size=Math.min(cw,ch)*(1.05+Math.random()*.25), img=png(s,Math.round(size));
+    const cx=cw*(q+.5)+(Math.random()-.5)*cw*.25, cy=top+ch*(r+.5)+(Math.random()-.5)*ch*.2;
+    x.drawImage(img,cx-size/2,cy-size/2);
+  }
+  return c;
+}
+$('wall').onclick=()=>{ const c=makeWall(); const prev=$('wallPrev'); prev.textContent='';
+  const img=new Image(); img.src=c.toDataURL('image/png'); img.alt='Wallpaper-Vorschau'; img.style.cssText='width:46%;border-radius:18px;display:block;margin:0 auto;border:2px solid var(--line)'; prev.append(img);
+  const row=document.createElement('div'); row.className='row';
+  const again=document.createElement('button'); again.className='big b3'; again.textContent='🎲 Neu mischen'; again.onclick=()=>$('wall').click();
+  const dl=document.createElement('button'); dl.className='big b1'; dl.textContent='Speichern'; dl.onclick=()=>download(c,'sticker-wallpaper.png');
+  row.append(again,dl); prev.append(row);
+  const n=document.createElement('p'); n.className='note'; n.textContent='Gespeichert? Galerie → Bild → «Als Hintergrund festlegen».'; prev.append(n);
+};
 $('sheet').onclick=()=>{
   const list = set.length ? set : [st];
   const W=2480, H=3508, cols=4, cell=W/cols, rows=Math.floor(H/cell);
