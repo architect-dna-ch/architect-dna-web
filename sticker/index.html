@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ARC Sticker Studio</title>
 <meta name="description" content="Eigene Sticker gestalten: Text, Form, Farbe, weisser Rand. Als PNG speichern oder als Bogen zum Drucken.">
-<link rel="icon" href="/icon.png">
+<link rel="icon" href="/sticker/icon-192.png">
+<link rel="manifest" href="/sticker/manifest.json">
+<meta name="theme-color" content="#14251E">
+<link rel="apple-touch-icon" href="/sticker/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@500;700&display=swap">
 <style>
 /* Layout: a cutting mat. The sticker sits big in the middle on a green grid; the controls below
@@ -43,7 +46,7 @@ input[type=range]{width:100%;accent-color:var(--hot);margin-top:8px}
 </head>
 <body>
 <div class="wrap">
-  <header><h1>Sticker Studio</h1><a href="/werkschau">architect-dna.ch</a></header>
+  <header><h1>Sticker Studio</h1><button class="chip" id="install" hidden>⬇ Als App</button><a href="/werkschau">architect-dna.ch</a></header>
 
   <div class="mat"><canvas id="cv" width="1200" height="1200" aria-label="Vorschau deines Stickers"></canvas></div>
   <p class="note">Ziehen = drehen.</p>
@@ -172,6 +175,10 @@ $('sheet').onclick=()=>{
 };
 document.fonts && document.fonts.ready.then(render);
 sync(); renderSet();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sticker/sw.js', { scope: '/sticker' }).catch(() => {});
+// "Install" button when the browser offers it
+let inst; addEventListener('beforeinstallprompt', e => { e.preventDefault(); inst = e; $('install').hidden = false; });
+$('install').onclick = async () => { if (!inst) return; inst.prompt(); await inst.userChoice; inst = null; $('install').hidden = true; };
 </script>
 </body>
 </html>
