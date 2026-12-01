@@ -25,7 +25,7 @@
           "value": "www.architect-dna.ch"
         }
       ],
-      "destination": "/werkschau",
+      "destination": "/werkschau/tech",
       "permanent": false
     },
     {
@@ -36,7 +36,7 @@
           "value": "architect-dna.ch"
         }
       ],
-      "destination": "/werkschau",
+      "destination": "/werkschau/tech",
       "permanent": false
     },
     {
