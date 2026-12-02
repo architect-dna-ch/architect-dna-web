@@ -10,8 +10,9 @@ import lens from './_arc/lens.js';
 import portfolio from './_arc/portfolio.js';
 import stats from './_arc/stats.js';
 import pulse from './_arc/pulse.js';
+import voice from './_arc/voice.js';
 
-const HANDLERS = { konnekt, cal, crowd, tag, lens, portfolio, stats, pulse };
+const HANDLERS = { konnekt, cal, crowd, tag, lens, portfolio, stats, pulse, voice };
 
 export default async function handler(req, res) {
   const fn = String((req.query && req.query.fn) || '');

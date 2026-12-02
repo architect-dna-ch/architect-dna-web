@@ -102,6 +102,10 @@
       "destination": "/api/arc?fn=pulse"
     },
     {
+      "source": "/api/voice",
+      "destination": "/api/arc?fn=voice"
+    },
+    {
       "source": "/pulse/:event/screen",
       "destination": "/pulse"
     },
