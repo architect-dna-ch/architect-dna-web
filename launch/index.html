@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Launch · Meine Musikwoche</title>
+<meta name="description" content="Die meistgehörten Songs meiner Woche, Montag bis Sonntag. Jeden Sonntagabend neu.">
+<meta property="og:title" content="Launch · Meine Musikwoche">
+<meta property="og:description" content="Was ich diese Woche gehört habe. Jeden Sonntagabend neu.">
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@700&display=swap">
+<style>
+/* Layout: a weekly chart like a radio countdown. Rank, title, artist, how often; tap = play. */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0B0B0C;--card:#151516;--line:#262628;--ink:#F2EFE8;--ink2:#A9A49A;--ink3:#6F6A63;--red:#E5472F;--gold:#E0A532;
+--display:'Archivo','Arial Black',sans-serif;--body:'Inter',-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
+html,body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:680px;margin:0 auto;padding:32px max(18px,env(safe-area-inset-right)) 70px max(18px,env(safe-area-inset-left))}
+.k{font:700 12px var(--mono);letter-spacing:.24em;color:var(--red)}
+h1{font:900 clamp(52px,15vw,96px)/.86 var(--display);letter-spacing:-.04em;text-transform:uppercase;margin-top:12px}
+.sub{color:var(--ink2);margin-top:14px}
+.meta{font:700 12px var(--mono);letter-spacing:.12em;color:var(--ink3);margin-top:8px}
+.list{margin-top:28px;display:grid;gap:8px}
+a.row{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;transition:transform .12s,border-color .12s}
+a.row:hover,a.row:focus-visible{border-color:var(--red);transform:translateX(3px)}
+.rank{font:900 26px var(--display);width:40px;text-align:right;color:var(--ink3);flex:none}
+.row:nth-child(-n+3) .rank{color:var(--gold)}
+.row:first-child .rank{color:var(--red)}
+.t{flex:1;min-width:0}
+.t b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t span{color:var(--ink2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.n{font:700 12px var(--mono);color:var(--ink3);flex:none}
+.play{font:700 18px var(--body);color:var(--red);flex:none}
+.empty{color:var(--ink2);margin-top:30px}
+footer{margin-top:40px;color:var(--ink3);font-size:13px}
+footer a{color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="k">LAUNCH · MEINE MUSIKWOCHE</div>
+  <h1>Diese<br>Woche.</h1>
+  <p class="sub">Was ich von Montag bis Sonntag am meisten gehört habe. Tippen zum Abspielen. Jeden Sonntagabend neu.</p>
+  <div class="meta" id="meta"></div>
+  <div class="list" id="list"></div>
+  <footer>architect-dna.ch · <a href="/werkschau">wer ich bin</a></footer>
+</div>
+<script>
+const fmt = t => new Date(t).toLocaleDateString('de-CH', { day: 'numeric', month: 'short' });
+fetch('/api/launch').then(r => r.ok ? r.json() : null).then(d => {
+  const list = document.getElementById('list');
+  if (!d || !d.tracks) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Die erste Woche kommt am Sonntagabend.'; list.append(p); return; }
+  document.getElementById('meta').textContent = (d.from ? fmt(d.from) + ' – ' : '') + fmt(d.to) + ' · ' + d.tracks.length + ' SONGS';
+  d.tracks.forEach((x, i) => {
+    const a = document.createElement('a'); a.className = 'row'; a.target = '_blank'; a.rel = 'noopener';
+    a.href = 'https://music.youtube.com/search?q=' + encodeURIComponent((x.t + ' ' + (x.a || '')).trim());
+    a.innerHTML = '<div class="rank"></div><div class="t"><b></b><span></span></div><div class="n"></div><div class="play">▶</div>';
+    a.querySelector('.rank').textContent = i + 1;
+    a.querySelector('b').textContent = x.t;
+    a.querySelector('span').textContent = x.a || '';
+    a.querySelector('.n').textContent = x.n + '×';
+    list.append(a);
+  });
+}).catch(() => {});
+</script>
+</body>
+</html>
