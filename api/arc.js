@@ -14,8 +14,9 @@ import voice from './_arc/voice.js';
 import launch from './_arc/launch.js';
 import cloud from './_arc/cloud.js';
 import mesh from './_arc/mesh.js';
+import bits from './_arc/bits.js';
 
-const HANDLERS = { konnekt, cal, crowd, tag, lens, portfolio, stats, pulse, voice, launch, cloud, mesh };
+const HANDLERS = { konnekt, cal, crowd, tag, lens, portfolio, stats, pulse, voice, launch, cloud, mesh, bits };
 
 export default async function handler(req, res) {
   const fn = String((req.query && req.query.fn) || '');

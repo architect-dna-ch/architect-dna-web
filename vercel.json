@@ -118,6 +118,10 @@
       "destination": "/api/arc?fn=mesh"
     },
     {
+      "source": "/api/bits",
+      "destination": "/api/arc?fn=bits"
+    },
+    {
       "source": "/mesh/:name",
       "destination": "/mesh"
     },

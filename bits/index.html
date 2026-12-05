@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ARC Bits</title>
+<meta name="description" content="Kleine verschlüsselte Bits über ARC Mesh: Text, Emojis, Sprachnachrichten, ARC-Karten.">
+<meta name="theme-color" content="#07090C">
+<link rel="icon" href="/icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#07090C;--card:#10141A;--line:#1E252E;--ink:#E8EEF2;--ink2:#93A1AD;--ink3:#5B6874;--cy:#3FE0D0;--me:#123A38;--red:#FF5A4E;
+--body:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;--mono:'SF Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
+[hidden]{display:none!important}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:10px;padding:16px 0 12px;border-bottom:1px solid var(--line)}
+.logo{font:800 20px var(--body);letter-spacing:-.03em}.logo b{color:var(--cy)}
+.who{margin-left:auto;font:700 11px var(--mono);letter-spacing:.14em;color:var(--ink3);text-transform:uppercase}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--cy);box-shadow:0 0 10px var(--cy)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none;min-width:0}
+input:focus{border-color:var(--cy)}
+.btn{background:var(--cy);color:#04110F;font-weight:700;border-radius:12px;padding:12px 16px;white-space:nowrap}
+.k{font:700 11px var(--mono);letter-spacing:.2em;color:var(--ink3);text-transform:uppercase;margin:20px 0 10px}
+/* gate */
+.gate{padding:60px 0;text-align:center}.gate h1{font:800 clamp(36px,11vw,64px)/.95 var(--body);letter-spacing:-.05em}
+.gate p{color:var(--ink2);margin:16px auto 24px;max-width:420px}.gate a{display:inline-block;text-decoration:none}
+/* list */
+.add{display:flex;gap:8px;margin-top:14px}.add input{flex:1}
+.err{color:var(--red);font-size:14px;margin-top:8px;min-height:1em}
+.chats{display:grid;gap:6px}
+.chat{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:left;width:100%}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 17px var(--body);color:#04110F;flex:none}
+.cm{flex:1;min-width:0}.cm b{display:block}.cm span{display:block;color:var(--ink2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{background:var(--cy);color:#04110F;font:700 12px var(--mono);border-radius:10px;padding:2px 7px}
+.note{color:var(--ink3);font-size:13px;margin:22px 0 30px;line-height:1.5}.note a{color:var(--ink2)}
+.stat{font:700 12px var(--mono);color:var(--ink3);letter-spacing:.08em}
+/* chat view */
+#chatV{flex:1;display:flex;flex-direction:column;min-height:0}
+.ch{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.back{font-size:22px;padding:4px 8px 4px 0;color:var(--cy)}
+.msgs{flex:1;overflow-y:auto;padding:14px 0;display:flex;flex-direction:column;gap:6px}
+.m{max-width:80%;padding:9px 13px;border-radius:18px;background:var(--card);border:1px solid var(--line);align-self:flex-start;word-wrap:break-word;overflow-wrap:anywhere}
+.m.me{align-self:flex-end;background:var(--me);border-color:#1C5450}
+.m.emo{background:none;border:0;font-size:44px;line-height:1.1;padding:2px}
+.m small{display:block;font:600 10px var(--mono);color:var(--ink3);margin-top:3px}
+.m.me small{text-align:right}
+.voice{display:flex;align-items:center;gap:10px;min-width:180px}
+.voice button{width:36px;height:36px;border-radius:50%;background:var(--cy);color:#04110F;font-size:14px;flex:none}
+.voice i{flex:1;height:4px;border-radius:2px;background:var(--line);position:relative;overflow:hidden}
+.voice i u{position:absolute;inset:0 auto 0 0;width:0;background:var(--cy)}
+.card{display:block;border-left:3px solid var(--cy);padding-left:10px;color:inherit;text-decoration:none}
+.card em{display:block;font:700 10px var(--mono);letter-spacing:.18em;color:var(--cy);font-style:normal;text-transform:uppercase}
+.compose{border-top:1px solid var(--line);padding:10px 0 max(12px,env(safe-area-inset-bottom))}
+.emos{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.emos button{font-size:26px;padding:4px 6px;border-radius:10px;flex:none}.emos button:active{background:var(--card)}
+.row{display:flex;gap:8px;align-items:center}.row input{flex:1}
+.ic{width:46px;height:46px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:19px;flex:none;display:grid;place-items:center}
+.ic.rec{background:var(--red);border-color:var(--red);animation:p 1s infinite}
+@keyframes p{50%{opacity:.6}}
+.cards{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.cards button{font-size:13px;padding:7px 11px;border:1px solid var(--line);border-radius:20px;color:var(--ink2)}
+.recbar{font:700 12px var(--mono);color:var(--red);text-align:center;padding:6px 0}
+</style>
+</head>
+<body>
+<header><span class="dot"></span><span class="logo">ARC <b>Bits</b></span><span class="who" id="who"></span></header>
+
+<section class="gate" id="gate" hidden>
+  <h1>Erst ein<br>Knoten sein.</h1>
+  <p>ARC Bits läuft über ARC Mesh. Tritt mit diesem Gerät dem Netz bei, dann kannst du Bits schicken.</p>
+  <a class="btn" href="/mesh">Zu ARC Mesh →</a>
+</section>
+
+<section id="listV" hidden>
+  <div class="add"><input id="addIn" placeholder="Knotenname hinzufügen" autocapitalize="none" autocomplete="off" spellcheck="false"><button class="btn" id="addB">+</button></div>
+  <div class="err" id="err"></div>
+  <div class="k">Bits</div>
+  <div class="chats" id="chats"></div>
+  <p class="note"><span class="stat" id="carry"></span><br><br>
+  Ende-zu-Ende verschlüsselt: Schlüssel entstehen auf deinem Gerät, der Server und tragende Knoten sehen nur Chiffretext.
+  In v1 laufen Bits über den ARC-Server; online Knoten halten verschlüsselte Reservekopien und sammeln dafür Punkte. Bits verfallen nach 30 Tagen. <a href="/mesh">ARC Mesh</a></p>
+</section>
+
+<section id="chatV" hidden>
+  <div class="ch"><button class="back" id="back">‹</button><div class="av" id="cav"></div><b id="cname"></b></div>
+  <div class="msgs" id="msgs"></div>
+  <div class="compose">
+    <div class="recbar" id="recbar" hidden></div>
+    <div class="emos" id="emos"></div>
+    <div class="row">
+      <input id="txt" placeholder="Bit …" maxlength="1000" autocomplete="off">
+      <button class="ic" id="mic" title="Halten zum Sprechen">🎙</button>
+      <button class="ic" id="send" title="Senden">➤</button>
+    </div>
+    <div class="cards">
+      <button data-c="goal">🎯 Ziel</button><button data-c="song">🎵 Song</button><button data-c="push">💪 Push</button>
+    </div>
+  </div>
+</section>
+
+<script>
+const API = '/api/bits';
+const $ = id => document.getElementById(id);
+const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
+const J = (k, d) => { try { return JSON.parse(ls.get(k)) ?? d; } catch (e) { return d; } };
+const me = ls.get('mesh:name'), key = ls.get('mesh:key');
+const EMO = ['😂', '❤️', '🔥', '💪', '🙏', '👊', '😢', '👍', '😤', '🤝', '👀', '✅'];
+const b64 = buf => { let s = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode(...a.subarray(i, i + 8192)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const post = (action, extra) => fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, name: me, key, ...extra }) }).then(r => r.ok ? r.json() : r.json().catch(() => ({})).then(j => Promise.reject(j.error || r.status)));
+const hue = n => [...n].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+const fmtT = t => new Date(t).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+
+let priv, contacts = J('bits:contacts', {}), open = null;
+const keys = {};
+const msgs = n => J('bits:m:' + n, []);
+const saveMsgs = (n, a) => ls.set('bits:m:' + n, JSON.stringify(a.slice(-400)));
+const saveContacts = () => ls.set('bits:contacts', JSON.stringify(contacts));
+
+async function myKeys() {
+  let p = J('bits:priv', null), pub = J('bits:pub', null);
+  if (!p || !pub) {
+    const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+    p = await crypto.subtle.exportKey('jwk', kp.privateKey); pub = await crypto.subtle.exportKey('jwk', kp.publicKey);
+    ls.set('bits:priv', JSON.stringify(p)); ls.set('bits:pub', JSON.stringify(pub)); ls.set('bits:pkok', '');
+  }
+  priv = await crypto.subtle.importKey('jwk', p, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
+  if (ls.get('bits:pkok') !== pub.x) await post('pk', { jwk: { kty: 'EC', crv: 'P-256', x: pub.x, y: pub.y } }).then(() => ls.set('bits:pkok', pub.x)).catch(() => { });
+}
+async function keyFor(n) {
+  if (keys[n]) return keys[n];
+  const pub = await crypto.subtle.importKey('jwk', contacts[n].jwk, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  return keys[n] = await crypto.subtle.deriveKey({ name: 'ECDH', public: pub }, priv, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function fetchPk(n) {
+  const r = await fetch(API + '?pk=' + encodeURIComponent(n));
+  if (!r.ok) throw 'no';
+  return (await r.json()).jwk;
+}
+async function addContact(n, jwk) {
+  jwk = jwk || await fetchPk(n);
+  if (contacts[n] && contacts[n].jwk.x !== jwk.x) delete keys[n];
+  contacts[n] = { jwk, unread: contacts[n]?.unread || 0, last: contacts[n]?.last || '', at: contacts[n]?.at || Date.now() };
+  saveContacts();
+}
+async function seal(n, payload) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyFor(n), new TextEncoder().encode(JSON.stringify(payload)));
+  return { iv: b64(iv), ct: b64(ct) };
+}
+async function unseal(n, iv, ct) {
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, await keyFor(n), unb64(ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+const preview = p => p.type === 'voice' ? '🎙 Sprachnachricht' : p.type === 'card' ? ({ goal: '🎯 ', song: '🎵 ', push: '💪 ' }[p.card] || '') + p.text : p.text;
+
+/* ---------- list ---------- */
+function renderList() {
+  const box = $('chats'); box.textContent = '';
+  const names = Object.keys(contacts).sort((a, b) => (contacts[b].at || 0) - (contacts[a].at || 0));
+  if (!names.length) { const p = document.createElement('p'); p.className = 'note'; p.style.margin = '0'; p.textContent = 'Noch keine Kontakte. Füge einen Knotennamen hinzu – er muss ARC Bits einmal geöffnet haben.'; box.append(p); }
+  for (const n of names) {
+    const c = contacts[n], b = document.createElement('button'); b.className = 'chat';
+    b.innerHTML = '<div class="av"></div><div class="cm"><b></b><span></span></div>';
+    const av = b.querySelector('.av'); av.textContent = n[0].toUpperCase(); av.style.background = `hsl(${hue(n)} 70% 62%)`;
+    b.querySelector('b').textContent = n; b.querySelector('span').textContent = c.last || '—';
+    if (c.unread) { const u = document.createElement('span'); u.className = 'badge'; u.textContent = c.unread; b.append(u); }
+    b.onclick = () => openChat(n);
+    box.append(b);
+  }
+}
+$('addB').onclick = async () => {
+  const n = $('addIn').value.trim().toLowerCase(); $('err').textContent = '';
+  if (!/^[a-z0-9_-]{3,24}$/.test(n)) return $('err').textContent = 'Name: 3–24 Zeichen, a–z, 0–9, - _';
+  if (n === me) return $('err').textContent = 'Das bist du.';
+  try { await addContact(n); $('addIn').value = ''; openChat(n); } catch (e) { $('err').textContent = 'Kein Knoten mit ARC Bits unter diesem Namen.'; }
+};
+$('addIn').onkeydown = e => { if (e.key === 'Enter') $('addB').click(); };
+
+/* ---------- chat ---------- */
+function show(v) { for (const id of ['gate', 'listV', 'chatV']) $(id).hidden = id !== v; }
+function openChat(n) {
+  open = n; contacts[n].unread = 0; saveContacts();
+  $('cname').textContent = n; $('cav').textContent = n[0].toUpperCase(); $('cav').style.background = `hsl(${hue(n)} 70% 62%)`;
+  show('chatV'); history.replaceState(null, '', '#' + n); renderMsgs();
+}
+$('back').onclick = () => { open = null; history.replaceState(null, '', location.pathname); show('listV'); renderList(); };
+function renderMsgs() {
+  const box = $('msgs'); box.textContent = '';
+  for (const m of msgs(open)) {
+    const d = document.createElement('div'); d.className = 'm' + (m.me ? ' me' : '');
+    if (m.type === 'text' && /^(\p{Extended_Pictographic}|️|‍|\p{Emoji_Modifier}){1,8}$/u.test(m.text)) { d.classList.add('emo'); d.append(m.text); }
+    else if (m.type === 'voice') d.append(voiceEl(m));
+    else if (m.type === 'card') {
+      const a = document.createElement(m.card === 'song' ? 'a' : 'div'); a.className = 'card';
+      if (m.card === 'song') { a.href = 'https://music.youtube.com/search?q=' + encodeURIComponent(m.text); a.target = '_blank'; a.rel = 'noopener'; }
+      const em = document.createElement('em'); em.textContent = { goal: '🎯 Ziel', song: '🎵 Song', push: '💪 Push' }[m.card] || 'ARC';
+      a.append(em, m.text); d.append(a);
+    } else d.append(m.text || '');
+    const s = document.createElement('small'); s.textContent = fmtT(m.at) + (m.me ? (m.pending ? ' · …' : ' · ✓') : ''); d.append(s);
+    box.append(d);
+  }
+  box.scrollTop = box.scrollHeight;
+}
+function voiceEl(m) {
+  const w = document.createElement('div'); w.className = 'voice';
+  const b = document.createElement('button'); b.textContent = '▶';
+  const bar = document.createElement('i'), u = document.createElement('u'); bar.append(u);
+  const t = document.createElement('span'); t.className = 'stat'; t.textContent = (m.sec || '') + 's';
+  let audio;
+  b.onclick = async () => {
+    if (audio && !audio.paused) { audio.pause(); b.textContent = '▶'; return; }
+    if (!audio) {
+      b.textContent = '…';
+      try {
+        let data = m.audio;
+        if (!data) { const raw = await (await fetch(m.url)).json(); data = (await unseal(m.peer, raw.iv, raw.ct)).audio; }
+        audio = new Audio(data);
+        audio.ontimeupdate = () => u.style.width = (audio.currentTime / (audio.duration || m.sec || 1) * 100) + '%';
+        audio.onended = () => { b.textContent = '▶'; u.style.width = '0'; };
+      } catch (e) { b.textContent = '!'; return; }
+    }
+    audio.play(); b.textContent = '❚❚';
+  };
+  w.append(b, bar, t); return w;
+}
+async function sendBit(payload) {
+  const n = open; if (!n) return;
+  const at = Date.now(), local = { me: true, at, pending: true, ...payload, peer: n };
+  if (payload.type === 'voice') local.audio = payload.audio;
+  const a = msgs(n); a.push(local); saveVoiceSafe(n, a); renderMsgs();
+  try {
+    const r = await post('send', { to: n, ...(await seal(n, { ...payload, at })) });
+    const b = msgs(n), x = b.find(m => m.at === at && m.me); if (x) { x.pending = false; x.id = r.id; if (x.type === 'voice') { x.url = r.url; delete x.audio; } }
+    saveMsgs(n, b);
+  } catch (e) {
+    const b = msgs(n).filter(m => !(m.at === at && m.me)); saveMsgs(n, b);
+    alert(e === 'no such node' ? n + ' hat ARC Bits noch nicht geöffnet.' : 'Senden ging nicht. Netz?');
+  }
+  contacts[n].last = 'Du: ' + preview(payload); contacts[n].at = Date.now(); saveContacts();
+  if (open === n) renderMsgs();
+}
+function saveVoiceSafe(n, a) { try { localStorage.setItem('bits:m:' + n, JSON.stringify(a.slice(-400))); } catch (e) { } }
+$('send').onclick = () => { const t = $('txt').value.trim(); if (!t) return; $('txt').value = ''; sendBit({ type: 'text', text: t }); };
+$('txt').onkeydown = e => { if (e.key === 'Enter') $('send').click(); };
+for (const e of EMO) { const b = document.createElement('button'); b.textContent = e; b.onclick = () => sendBit({ type: 'text', text: e }); $('emos').append(b); }
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
+  const c = b.dataset.c;
+  const t = prompt({ goal: 'Ziel für heute:', song: 'Song – Künstler:', push: 'Was soll er/sie durchziehen?' }[c], c === 'push' ? 'Zieh durch. Heute.' : '');
+  if (t && t.trim()) sendBit({ type: 'card', card: c, text: t.trim().slice(0, 300) });
+});
+
+/* ---------- voice: tap to start, tap to send (max 30 s) ---------- */
+let rec, chunks, recT0, recTimer;
+$('mic').onclick = async () => {
+  if (rec && rec.state === 'recording') return rec.stop();
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return alert('Kein Mikrofon-Zugriff.'); }
+  const mime = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+  rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 });
+  chunks = []; recT0 = Date.now();
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    clearInterval(recTimer); stream.getTracks().forEach(t => t.stop()); $('mic').classList.remove('rec'); $('recbar').hidden = true;
+    const sec = Math.round((Date.now() - recT0) / 1000); if (sec < 1) return;
+    const fr = new FileReader(); fr.onload = () => sendBit({ type: 'voice', audio: fr.result, sec }); fr.readAsDataURL(new Blob(chunks, { type: rec.mimeType }));
+  };
+  rec.start(); $('mic').classList.add('rec'); $('recbar').hidden = false;
+  recTimer = setInterval(() => { const s = Math.round((Date.now() - recT0) / 1000); $('recbar').textContent = '● ' + s + 's / 30s · tippen zum Senden'; if (s >= 30) rec.stop(); }, 250);
+};
+
+/* ---------- inbox + carry ---------- */
+async function inbox() {
+  let since = +ls.get('bits:since') || 0;
+  let r; try { r = await post('inbox', { since }); } catch (e) { return; }
+  for (const it of r.items || []) {
+    try {
+      if (!contacts[it.from]) await addContact(it.from);
+      const raw = await (await fetch(it.url)).json();
+      let p;
+      try { p = await unseal(it.from, raw.iv, raw.ct); }
+      catch (e) { delete keys[it.from]; await addContact(it.from); p = await unseal(it.from, raw.iv, raw.ct); }   // they changed key
+      const m = { me: false, at: it.at, id: it.id, peer: it.from, type: p.type, text: p.text, card: p.card, sec: p.sec };
+      if (p.type === 'voice') m.url = it.url;
+      const a = msgs(it.from); if (!a.some(x => x.id === it.id)) { a.push(m); a.sort((x, y) => x.at - y.at); saveMsgs(it.from, a); }
+      const c = contacts[it.from]; c.last = preview(p); c.at = it.at; if (open !== it.from) c.unread = (c.unread || 0) + 1;
+      saveContacts();
+      if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification('ARC Bits · ' + it.from, { body: preview(p), tag: 'bits-' + it.from });
+    } catch (e) { }
+    since = Math.max(since, it.at);
+  }
+  ls.set('bits:since', since);
+  if ((r.items || []).length) open ? renderMsgs() : renderList();
+}
+async function carry() {
+  let r; try { r = await post('carry', {}); } catch (e) { return; }
+  const ids = [];
+  const cache = 'caches' in window ? await caches.open('bits-carry').catch(() => null) : null;
+  for (const it of r.items || []) {
+    try { const res = await fetch(it.url); if (!res.ok) continue; if (cache) await cache.put(it.url, res); ids.push(it.id); } catch (e) { }
+  }
+  if (ids.length) { await post('carried', { ids }).catch(() => { }); ls.set('bits:carried', (+ls.get('bits:carried') || 0) + ids.length); }
+  $('carry').textContent = 'DIESES GERÄT TRÄGT ' + (+ls.get('bits:carried') || 0) + ' BITS FÜRS NETZ';
+}
+
+/* ---------- start ---------- */
+(async () => {
+  if (!me || !key) { show('gate'); return; }
+  $('who').textContent = me;
+  show('listV'); renderList();
+  try { await myKeys(); } catch (e) { $('err').textContent = 'Verschlüsselung nicht verfügbar (HTTPS nötig).'; return; }
+  const h = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+  if (h && /^[a-z0-9_-]{3,24}$/.test(h) && h !== me) { try { if (!contacts[h]) await addContact(h); openChat(h); } catch (e) { } }
+  await inbox(); carry();
+  setInterval(() => { if (!document.hidden) inbox(); }, 20000);
+  setInterval(carry, 120000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) inbox(); });
+  if ('Notification' in window && Notification.permission === 'default') document.addEventListener('click', () => Notification.requestPermission(), { once: true });
+})();
+</script>
+</body>
+</html>

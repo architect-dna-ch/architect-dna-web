@@ -17,7 +17,7 @@ async function listAll(prefix) { const out = []; let cursor; do { const r = awai
 const putJ = (p, o) => put(p, JSON.stringify(o), { access: 'public', addRandomSuffix: false, contentType: 'application/json' });
 
 const RANKS = [[0, 'Node'], [24, 'Relay'], [168, 'Pillar'], [720, 'Backbone'], [4380, 'Core']];
-function profile(name, blobs) {
+function profile(name, blobs, carried = 0) {
   const owner = blobs.find(b => b.pathname.includes('/owner-'));
   if (!owner) return null;
   const hours = new Set(), days = new Set(), devs = new Set();
@@ -29,7 +29,7 @@ function profile(name, blobs) {
     last = Math.max(last, new Date(b.uploadedAt).getTime());
   }
   const joined = new Date(owner.uploadedAt).getTime();
-  const points = hours.size;
+  const points = hours.size + carried;
   const rank = RANKS.filter(r => points >= r[0]).pop()[1];
   const daysIn = Math.floor((Date.now() - joined) / 86_400_000);
   const badges = [];
@@ -37,7 +37,8 @@ function profile(name, blobs) {
   if (daysIn >= 365) badges.push('1 Jahr dabei');
   if (days.size >= 7) badges.push('7 Tage online');
   if (devs.size >= 2) badges.push('Mehrere Geräte');
-  return { name, joined, daysIn, points, onlineDays: days.size, devices: [...devs], rank, badges, online: Date.now() - last < 70 * 60_000 };
+  if (carried >= 10) badges.push('Bit-Träger');
+  return { name, joined, daysIn, points, carried, onlineHours: hours.size, onlineDays: days.size, devices: [...devs], rank, badges, online: Date.now() - last < 70 * 60_000 };
 }
 
 export default async function handler(req, res) {
@@ -51,13 +52,15 @@ export default async function handler(req, res) {
       const n = String(req.query.n || '').toLowerCase();
       if (n) {
         if (!nameOk(n)) return res.status(400).json({ error: 'bad name' });
-        const p = profile(n, await listAll(`mesh/n/${n}/`));
+        const p = profile(n, await listAll(`mesh/n/${n}/`), (await listAll(`bits/carry/${n}/`)).length);
         return p ? res.status(200).json(p) : res.status(404).json({ error: 'no such node' });
       }
       const all = await listAll('mesh/n/');
       const by = {};
       for (const b of all) { const m = b.pathname.match(/^mesh\/n\/([a-z0-9_-]+)\//); if (m) (by[m[1]] = by[m[1]] || []).push(b); }
-      const nodes = Object.keys(by).map(k => profile(k, by[k])).filter(Boolean).sort((a, b) => b.points - a.points || a.joined - b.joined);
+      const carry = {};
+      for (const c of await listAll('bits/carry/')) { const m = c.pathname.match(/^bits\/carry\/([a-z0-9_-]+)\//); if (m) carry[m[1]] = (carry[m[1]] || 0) + 1; }
+      const nodes = Object.keys(by).map(k => profile(k, by[k], carry[k] || 0)).filter(Boolean).sort((a, b) => b.points - a.points || a.joined - b.joined);
       nodes.forEach((x, i) => { x.place = i + 1; });
       return res.status(200).json({ nodes: nodes.slice(0, 100), total: nodes.length, online: nodes.filter(x => x.online).length });
     }
