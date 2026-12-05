@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E0E0D">
+<title>ARC Notes</title>
+<link rel="manifest" href="/notes/manifest.json">
+<link rel="icon" href="/notes/icon.svg">
+<style>
+/* Layout: notes list on the left (or full screen on a phone), the open note fills the rest. Ink on near-black,
+   one rust accent. Everything is encrypted on this device before it syncs to ARC Cloud. */
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+:root{--bg:#0E0E0D;--panel:#151514;--card:#1C1B19;--line:#2B2A27;--ink:#F2EFE8;--ink2:#A9A49A;--ink3:#6F6A63;--red:#E5472F;--ok:#2BB673;
+--font:-apple-system,BlinkMacSystemFont,'Helvetica Neue','Segoe UI',sans-serif;--mono:'SF Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
+@media (prefers-color-scheme:light){:root{--bg:#FAFAF8;--panel:#F2F1EC;--card:#FFFFFF;--line:#E2E0D8;--ink:#1A1A1A;--ink2:#5A5A58;--ink3:#9A9A98;--red:#B5271E;--ok:#1E7A45;color-scheme:light}}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+.k{font:700 11px var(--mono);letter-spacing:.22em;color:var(--red)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+/* login */
+#login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px max(18px,env(safe-area-inset-right)) 24px max(18px,env(safe-area-inset-left))}
+.box{width:100%;max-width:400px;display:grid;gap:12px}
+.box h1{font-size:40px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.box p{color:var(--ink2);font-size:15px}
+input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;outline:none;width:100%}
+input:focus{border-color:var(--red)}
+.btn{background:var(--red);color:#fff;font-weight:800;border-radius:26px;min-height:52px}
+.warn{font-size:13px;color:var(--ink3);line-height:1.5}
+.err{color:var(--red);font-size:14px;min-height:20px}
+/* app */
+#app{height:100%;display:grid;grid-template-columns:320px minmax(0,1fr)}
+@media (max-width:760px){#app{grid-template-columns:minmax(0,1fr)} #app.editing aside{display:none} #app:not(.editing) main{display:none}}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;padding-top:env(safe-area-inset-top)}
+.top{display:flex;align-items:center;gap:8px;padding:14px 16px 8px}
+.top .k{flex:1}
+.st{font:700 11px var(--mono);color:var(--ink3);letter-spacing:.08em}
+.st.ok{color:var(--ok)}
+.new{background:var(--red);color:#fff;font-weight:800;border-radius:20px;padding:8px 14px;font-size:14px}
+.search{margin:4px 16px 8px;padding:10px 12px;font-size:15px;width:auto}
+.list{flex:1;overflow:auto;padding:0 8px 20px}
+.item{display:block;width:100%;text-align:left;padding:12px 12px;border-radius:12px;margin-bottom:2px}
+.item:hover{background:var(--card)}
+.item.on{background:var(--card);box-shadow:inset 3px 0 0 var(--red)}
+.item b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item span{display:block;font-size:13px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{color:var(--ink3);padding:20px 14px;font-size:14px}
+.me{padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:13px;color:var(--ink3)}
+.me button{color:var(--ink3);text-decoration:underline}
+main{display:flex;flex-direction:column;min-height:0;padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.bar .back{font-size:22px;padding:4px 10px 4px 2px}
+@media (min-width:761px){.bar .back{display:none}}
+.bar .sp{flex:1}
+.bar .when{font:700 11px var(--mono);color:var(--ink3)}
+.bar .del{color:var(--ink3);font-size:14px;padding:6px 10px}
+#ed{flex:1;border:0;border-radius:0;background:transparent;padding:22px max(20px,env(safe-area-inset-right)) 60px max(20px,env(safe-area-inset-left));font-size:17px;line-height:1.6;resize:none;max-width:820px;width:100%}
+#ed::first-line{font-weight:800;font-size:24px}
+.hint{color:var(--ink3);padding:40px 24px;font-size:15px}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+</style>
+</head>
+<body>
+<section id="login">
+  <form class="box" id="lf" autocomplete="on">
+    <div class="k">ARC CLOUD</div>
+    <h1>Notes.</h1>
+    <p>Dein Name und eine Passphrase. Neuer Name = neues Profil. Deine Notizen werden auf dem Gerät verschlüsselt, bevor sie hochgeladen werden.</p>
+    <input id="lu" placeholder="Name (z. B. muharrem)" autocapitalize="none" autocomplete="username" required>
+    <input id="lp" type="password" placeholder="Passphrase (mind. 10 Zeichen)" autocomplete="current-password" required minlength="10">
+    <button class="btn" id="lb">Öffnen</button>
+    <div class="err" id="le"></div>
+    <p class="warn">Passphrase vergessen = Notizen weg. Niemand, auch nicht der Server, kann sie entschlüsseln. Nimm einen Satz, den du nie vergisst.</p>
+  </form>
+</section>
+
+<section id="app" hidden>
+  <aside>
+    <div class="top"><span class="k">ARC NOTES</span><span class="st" id="st">…</span><button class="new" id="new">+ Neu</button></div>
+    <input class="search" id="q" placeholder="Suchen" aria-label="Notizen suchen">
+    <div class="list" id="list"></div>
+    <div class="me"><span id="who"></span><button id="out">Abmelden</button></div>
+  </aside>
+  <main>
+    <div class="bar"><button class="back" id="back" aria-label="Zurück">‹</button><span class="sp"></span><span class="when" id="when"></span><button class="del" id="del">Löschen</button></div>
+    <textarea id="ed" placeholder="Erste Zeile = Titel" aria-label="Notiz"></textarea>
+    <p class="hint" id="hint" hidden>Wähle eine Notiz oder mach eine neue.</p>
+  </main>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const API = '/api/cloud', APP = 'notes';
+const te = new TextEncoder(), td = new TextDecoder();
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
+const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+
+let user = '', tok = '', key = null;
+let notes = {};            // id -> {id, text, at, deleted, synced}
+let cur = null, saveT = null, syncing = false;
+
+/* ---------------- crypto ---------------- */
+async function derive(u, pass) {
+  const base = await crypto.subtle.importKey('raw', te.encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: te.encode('arc-cloud-v1:' + u), iterations: 250000, hash: 'SHA-256' }, base, 512);
+  return { aes: bits.slice(0, 32), tok: hex(bits.slice(32, 64)) };
+}
+async function useKey(raw) { key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); }
+async function seal(obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(JSON.stringify(obj)));
+  return b64(iv) + '.' + b64(ct);
+}
+async function open_(s) {
+  const [iv, ct] = s.split('.');
+  return JSON.parse(td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, key, unb64(ct))));
+}
+async function api(body) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ u: user, tok, app: APP }, body)) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(d.error || 'error'); e.status = r.status; throw e; }
+  return d;
+}
+
+/* ---------------- local store (works offline) ---------------- */
+const LKEY = () => 'arcnotes:' + user;
+async function saveLocal() { ls.set(LKEY(), await seal(notes)); }
+async function loadLocal() { const s = ls.get(LKEY()); if (s) try { notes = await open_(s); } catch (e) { notes = {}; } }
+
+/* ---------------- login ---------------- */
+$('lf').onsubmit = async e => {
+  e.preventDefault();
+  const u = $('lu').value.trim().toLowerCase(), p = $('lp').value;
+  if (!/^[a-z0-9_-]{3,24}$/.test(u)) { $('le').textContent = 'Name: 3–24 Zeichen, nur a–z, 0–9, - und _.'; return; }
+  if (p.length < 10) { $('le').textContent = 'Passphrase: mindestens 10 Zeichen.'; return; }
+  $('lb').disabled = true; $('lb').textContent = 'Öffnet …'; $('le').textContent = '';
+  try {
+    const d = await derive(u, p);
+    user = u; tok = d.tok; await useKey(d.aes);
+    try { await api({ action: 'login' }); }
+    catch (err) { if (err.status === 403) throw new Error('Falsche Passphrase, oder der Name ist schon vergeben.'); if (navigator.onLine) throw err; }
+    ls.set('arcnotes:session', JSON.stringify({ u, tok, aes: b64(d.aes) }));
+    await start();
+  } catch (err) { $('le').textContent = err.message === 'error' ? 'Hat nicht geklappt. Nochmals?' : err.message; }
+  $('lb').disabled = false; $('lb').textContent = 'Öffnen';
+};
+$('out').onclick = () => { ls.del('arcnotes:session'); location.reload(); };
+
+async function start() {
+  $('login').hidden = true; $('app').hidden = false;
+  $('who').textContent = '☁︎ ' + user;
+  await loadLocal(); renderList(); showNote(null);
+  sync();
+  setInterval(sync, 60000);
+  addEventListener('online', sync);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+}
+
+/* ---------------- sync: newest wins per note ---------------- */
+async function sync() {
+  if (syncing || !navigator.onLine) { status(navigator.onLine ? '⟳' : 'OFFLINE'); return; }
+  syncing = true; status('⟳ SYNC');
+  try {
+    const { items } = await api({ action: 'list' });
+    for (const it of items) {
+      const mine = notes[it.id];
+      if (mine && mine.at >= it.at) continue;
+      const blob = await (await fetch(it.url, { cache: 'no-store' })).json();
+      const n = await open_(blob.d);
+      notes[it.id] = Object.assign(n, { synced: true });
+    }
+    const remote = new Map(items.map(i => [i.id, i.at]));
+    for (const n of Object.values(notes)) {
+      if (n.synced && remote.get(n.id) >= n.at) continue;
+      const data = await seal({ id: n.id, text: n.text, at: n.at, deleted: !!n.deleted });
+      try { await api({ action: 'put', id: n.id, at: n.at, data }); n.synced = true; }
+      catch (e) { if (e.status !== 409) throw e; }
+    }
+    await saveLocal();
+    renderList();
+    if (cur && notes[cur] && document.activeElement !== $('ed')) $('ed').value = notes[cur].text;
+    status('☁︎ SYNC', true);
+  } catch (e) { status(e.status === 403 ? 'KEIN ZUGRIFF' : 'OFFLINE'); }
+  syncing = false;
+}
+function status(t, ok) { $('st').textContent = t; $('st').classList.toggle('ok', !!ok); }
+
+/* ---------------- notes ---------------- */
+const uid = () => crypto.getRandomValues(new Uint32Array(4)).reduce((s, x) => s + x.toString(36), '').slice(0, 20).padEnd(10, '0');
+function titleOf(t) { const l = (t || '').split('\n').find(x => x.trim()) || 'Neue Notiz'; return l.trim().slice(0, 80); }
+function restOf(t) { const ls2 = (t || '').split('\n').filter(x => x.trim()); return (ls2[1] || '').trim(); }
+function renderList() {
+  const q = $('q').value.trim().toLowerCase();
+  const arr = Object.values(notes).filter(n => !n.deleted && (!q || n.text.toLowerCase().includes(q))).sort((a, b) => b.at - a.at);
+  const box = $('list'); box.textContent = '';
+  if (!arr.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = q ? 'Nichts gefunden.' : 'Noch keine Notizen. Tippe auf «+ Neu».'; box.append(e); }
+  for (const n of arr) {
+    const b = document.createElement('button'); b.className = 'item' + (n.id === cur ? ' on' : '');
+    const t = document.createElement('b'); t.textContent = titleOf(n.text);
+    const s = document.createElement('span'); s.textContent = new Date(n.at).toLocaleDateString('de-CH', { day: 'numeric', month: 'short' }) + (restOf(n.text) ? ' · ' + restOf(n.text) : '');
+    b.append(t, s); b.onclick = () => showNote(n.id); box.append(b);
+  }
+}
+function showNote(id) {
+  cur = id;
+  const n = id && notes[id];
+  $('ed').hidden = !n; $('hint').hidden = !!n; $('del').hidden = !n;
+  $('app').classList.toggle('editing', !!n);
+  if (n) { $('ed').value = n.text; $('when').textContent = new Date(n.at).toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' }); }
+  else $('when').textContent = '';
+  renderList();
+}
+$('new').onclick = () => {
+  const id = uid(); notes[id] = { id, text: '', at: Date.now(), deleted: false, synced: false };
+  showNote(id); $('ed').focus();
+};
+$('back').onclick = () => { flush(); showNote(null); };
+$('q').oninput = renderList;
+$('ed').oninput = () => {
+  if (!cur) return;
+  const n = notes[cur]; n.text = $('ed').value; n.at = Date.now(); n.synced = false;
+  status('●'); clearTimeout(saveT); saveT = setTimeout(flush, 700);
+};
+async function flush() { clearTimeout(saveT); await saveLocal(); renderList(); sync(); }
+$('del').onclick = async () => {
+  if (!cur) return;
+  const b = $('del');
+  if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Sicher?'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Löschen'; }, 3000); return; }
+  b.dataset.armed = ''; b.textContent = 'Löschen';
+  const n = notes[cur]; n.deleted = true; n.text = ''; n.at = Date.now(); n.synced = false;
+  showNote(null); await flush();
+};
+addEventListener('pagehide', () => { if (saveT) flush(); });
+
+/* ---------------- resume a remembered session ---------------- */
+(async () => {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/notes/sw.js', { scope: '/notes' }).catch(() => {});
+  const s = ls.get('arcnotes:session');
+  if (!s) return;
+  try { const d = JSON.parse(s); user = d.u; tok = d.tok; await useKey(unb64(d.aes)); await start(); } catch (e) { ls.del('arcnotes:session'); }
+})();
+</script>
+</body>
+</html>

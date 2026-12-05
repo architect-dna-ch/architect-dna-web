@@ -1,0 +1,10 @@
+{
+  "name": "ARC Notes",
+  "short_name": "Notes",
+  "start_url": "/notes",
+  "scope": "/notes",
+  "display": "standalone",
+  "background_color": "#0E0E0D",
+  "theme_color": "#0E0E0D",
+  "icons": [{ "src": "/notes/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

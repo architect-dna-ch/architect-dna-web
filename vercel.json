@@ -110,6 +110,10 @@
       "destination": "/api/arc?fn=launch"
     },
     {
+      "source": "/api/cloud",
+      "destination": "/api/arc?fn=cloud"
+    },
+    {
       "source": "/pulse/:event/screen",
       "destination": "/pulse"
     },
