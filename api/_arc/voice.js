@@ -14,6 +14,8 @@ function rate(ip, n, ms) {
   if (a.length >= n) return false;
   a.push(now); hits.set(ip, a); return true;
 }
+const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
+async function listAll(prefix) { const out = []; let cursor; do { const r = await list({ prefix, limit: 1000, cursor }); out.push(...r.blobs); cursor = r.hasMore ? r.cursor : undefined; } while (cursor); return out; }
 const tokOk = t => /^[a-f0-9]{32}$/.test(String(t || ''));
 const clip = (s, n) => String(s || '').replace(/[^\p{L}\p{N} .,'-]/gu, '').trim().slice(0, n);
 
@@ -54,6 +56,26 @@ export default async function handler(req, res) {
       await put(`voice/${t}.json`, JSON.stringify({ name: clip(b.name, 40), note: clip(b.note, 140), secs: Math.min(600, Math.max(0, Math.round(+b.secs) || 0)), at: Date.now() }),
         { access: 'public', addRandomSuffix: false, contentType: 'application/json' });
       return res.status(200).json({ ok: true, t });
+    }
+
+    // "Meine Nachrichten": the site owner's device sees every message, so nothing depends on keeping a link.
+    // The first device that asks registers its own random key (voice/owner-<sha>.json); afterwards only that key.
+    if (b.action === 'mine') {
+      if (!rate(ip, 60, 3_600_000)) return res.status(429).json({ error: 'too many' });
+      const key = String(b.key || '');
+      if (!/^[a-f0-9]{48}$/.test(key)) return res.status(400).json({ error: 'bad key' });
+      const owners = await listAll('voice/owner-');
+      if (!owners.length) await put(`voice/owner-${sha(key)}.json`, '{}', { access: 'public', addRandomSuffix: false, contentType: 'application/json' });
+      else if (!owners.some(o => o.pathname === `voice/owner-${sha(key)}.json`)) return res.status(403).json({ error: 'not owner' });
+      const all = await listAll('voice/');
+      const metas = all.filter(x => /^voice\/[a-f0-9]{32}\.json$/.test(x.pathname));
+      const items = await Promise.all(metas.map(async m => {
+        const t = m.pathname.slice(6, 38);
+        let d = {}; try { d = await (await fetch(m.url, { cache: 'no-store' })).json(); } catch (e) { }
+        const audio = all.find(x => x.pathname.startsWith(`voice/${t}.`) && !x.pathname.endsWith('.json'));
+        return audio && { t, at: d.at || new Date(m.uploadedAt).getTime(), secs: d.secs || 0, name: d.name || '', note: d.note || '', url: audio.url };
+      }));
+      return res.status(200).json({ items: items.filter(Boolean).sort((a, b) => b.at - a.at) });
     }
 
     if (b.action === 'delete') {

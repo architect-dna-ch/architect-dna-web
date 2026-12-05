@@ -34,6 +34,9 @@ input:focus,textarea:focus{border-color:var(--red)}
 .btn.ghost{background:transparent;color:var(--ink2);border:1px solid var(--line);font-weight:600}
 .col{display:grid;gap:10px;width:100%}
 .link{font:600 14px var(--mono);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;word-break:break-all;user-select:all}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px;text-align:left}
+.item b{font-size:15px}.item span{color:var(--ink2);font-size:13px}.item audio{width:100%}
+.item .row2{display:flex;gap:6px}.item .row2 button{flex:1;min-height:40px;font-size:14px}
 .note{color:var(--ink3);font-size:13px;line-height:1.5;text-align:center}
 .from{font-size:22px;font-weight:800;text-align:center}
 .msg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink2);width:100%}
@@ -52,6 +55,13 @@ input:focus,textarea:focus{border-color:var(--red)}
     <button class="rec" id="rec" aria-label="Aufnahme starten">● Aufnehmen</button>
     <div class="time" id="time">0:00</div>
     <p class="note" id="hint">Tippen zum Starten, nochmals tippen zum Stoppen. Höchstens 5 Minuten.</p>
+    <button class="btn ghost" id="mineBtn" style="margin-top:18px">Meine Nachrichten</button>
+  </div>
+
+  <!-- my messages -->
+  <div class="stage" id="mineView" hidden>
+    <div class="col" id="mineList"></div>
+    <button class="btn ghost" id="mineBack">← Neue Aufnahme</button>
   </div>
 
   <!-- review -->
@@ -90,7 +100,7 @@ input:focus,textarea:focus{border-color:var(--red)}
 
 <script>
 const $ = id => document.getElementById(id);
-const show = id => ['recView','revView','sentView','listenView'].forEach(v => $(v).hidden = v !== id);
+const show = id => ['recView','revView','sentView','listenView','mineView'].forEach(v => $(v).hidden = v !== id);
 const API = '/api/voice';
 let rec, chunks = [], blob, startAt, timer, secs = 0, token = '';
 try { $('name').value = localStorage.getItem('voice-name') || ''; } catch (e) {}
@@ -152,6 +162,7 @@ $('send').onclick = async () => {
     if (!r.ok) throw new Error(d.error === 'too long' ? 'Zu lang. Bitte kürzer als 5 Minuten.' : 'Senden hat nicht geklappt.');
     token = d.t;
     const url = location.origin + '/voice?t=' + token;
+    try { const h = JSON.parse(localStorage.getItem('voice-sent') || '[]'); h.unshift({ t: token, at: Date.now(), secs, note: $('note').value.trim() }); localStorage.setItem('voice-sent', JSON.stringify(h.slice(0, 300))); } catch (e) {}
     $('link').textContent = url;
     show('sentView');
   } catch (e) { b.textContent = e.message + ' Nochmals?'; b.disabled = false; return; }
@@ -168,6 +179,48 @@ $('kill').onclick = async () => {
   await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', t: token }) }).catch(() => {});
   $('link').textContent = 'Gelöscht. Der Link funktioniert nicht mehr.';
   k.hidden = true; $('share').hidden = true; $('copy').hidden = true;
+};
+
+/* Meine Nachrichten: links saved on this device + (owner device) every message on the server */
+function ownerKey() {
+  let k = ''; try { k = localStorage.getItem('voice-owner') || ''; } catch (e) {}
+  if (!/^[a-f0-9]{48}$/.test(k)) { k = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('voice-owner', k); } catch (e) {} }
+  return k;
+}
+$('mineBack').onclick = () => show('recView');
+$('mineBtn').onclick = async () => {
+  show('mineView');
+  const box = $('mineList'); box.textContent = 'Lädt …';
+  let local = []; try { local = JSON.parse(localStorage.getItem('voice-sent') || '[]'); } catch (e) {}
+  let server = [], owner = true;
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'mine', key: ownerKey() }) });
+    if (r.status === 403) owner = false; else if (r.ok) server = (await r.json()).items || [];
+  } catch (e) {}
+  const by = {};
+  for (const x of local) by[x.t] = { ...x };
+  for (const x of server) by[x.t] = { ...(by[x.t] || {}), ...x };
+  const items = Object.values(by).sort((a, b) => b.at - a.at);
+  box.textContent = '';
+  if (!owner) { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Auf diesem Gerät nur die Nachrichten, die hier gesendet wurden.'; box.append(p); }
+  if (!items.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Noch keine Nachrichten.'; box.append(p); return; }
+  for (const x of items) {
+    const d = document.createElement('div'); d.className = 'item';
+    const b = document.createElement('b'); b.textContent = new Date(x.at).toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' }) + (x.secs ? ' · ' + fmt(x.secs) : '');
+    d.append(b);
+    if (x.note || x.name) { const sp = document.createElement('span'); sp.textContent = [x.name, x.note].filter(Boolean).join(' · '); d.append(sp); }
+    const au = document.createElement('audio'); au.controls = true; au.preload = 'none';
+    if (x.url) au.src = x.url;
+    else fetch(API + '?t=' + x.t).then(r => r.ok ? r.json() : null).then(j => { if (j) au.src = j.url; else { au.hidden = true; b.textContent += ' · gelöscht'; } }).catch(() => {});
+    d.append(au);
+    const row = document.createElement('div'); row.className = 'row2';
+    const url = location.origin + '/voice?t=' + x.t;
+    const c = document.createElement('button'); c.className = 'btn'; c.textContent = 'Link kopieren';
+    c.onclick = async () => { try { await navigator.clipboard.writeText(url); c.textContent = '✓ Kopiert'; } catch (e) { prompt('Link:', url); } };
+    const o = document.createElement('button'); o.className = 'btn ghost'; o.textContent = 'Öffnen';
+    o.onclick = () => window.open(url, '_blank');
+    row.append(c, o); d.append(row); box.append(d);
+  }
 };
 </script>
 </body>
