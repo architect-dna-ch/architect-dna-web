@@ -235,6 +235,7 @@ async function sendBit(payload) {
     const r = await post('send', { to: n, ...(await seal(n, { ...payload, at })) });
     const b = msgs(n), x = b.find(m => m.at === at && m.me); if (x) { x.pending = false; x.id = r.id; if (x.type === 'voice') { x.url = r.url; delete x.audio; } }
     saveMsgs(n, b);
+    setTimeout(inbox, 1500);   // answers often come right back
   } catch (e) {
     const b = msgs(n).filter(m => !(m.at === at && m.me)); saveMsgs(n, b);
     alert(e === 'no such node' ? n + ' hat ARC Bits noch nicht geöffnet.' : 'Senden ging nicht. Netz?');
@@ -314,8 +315,10 @@ async function carry() {
   const h = decodeURIComponent(location.hash.slice(1)).toLowerCase();
   if (h && /^[a-z0-9_-]{3,24}$/.test(h) && h !== me) { try { if (!contacts[h]) await addContact(h); openChat(h); } catch (e) { } }
   await inbox(); carry();
-  setInterval(() => { if (!document.hidden) inbox(); }, 20000);
-  setInterval(carry, 120000);
+  // fast while a chat is open (4 s), calmer on the list (15 s), paused in background
+  const tick = () => { if (!document.hidden) inbox(); setTimeout(tick, open ? 4000 : 15000); };
+  setTimeout(tick, 4000);
+  setInterval(carry, 600000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) inbox(); });
   if ('Notification' in window && Notification.permission === 'default') document.addEventListener('click', () => Notification.requestPermission(), { once: true });
 })();
