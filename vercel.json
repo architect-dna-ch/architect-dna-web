@@ -114,6 +114,14 @@
       "destination": "/api/arc?fn=cloud"
     },
     {
+      "source": "/api/mesh",
+      "destination": "/api/arc?fn=mesh"
+    },
+    {
+      "source": "/mesh/:name",
+      "destination": "/mesh"
+    },
+    {
       "source": "/pulse/:event/screen",
       "destination": "/pulse"
     },

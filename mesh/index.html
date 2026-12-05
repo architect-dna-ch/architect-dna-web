@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ARC Mesh</title>
+<meta name="description" content="Ein offenes Netz aus den Geräten, die wir schon haben. Keine neue Hardware. Wer mitmacht, sammelt Credibility.">
+<meta property="og:title" content="ARC Mesh">
+<meta property="og:description" content="Ein offenes Netz aus unseren eigenen Geräten. Sei ein Node.">
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@700&display=swap">
+<style>
+/* Layout: a network map — a live canvas of nodes behind the headline, then join / your node, then the board.
+   A profile page (/mesh/<name>) is a trophy card: rank, days in, points, badges. */
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+:root{--bg:#07090B;--card:#10151A;--line:#1E2830;--ink:#EAF2F6;--ink2:#9AAAB4;--ink3:#5E6E78;--cyan:#33D6C6;--gold:#E8B54A;--red:#E5472F;
+--display:'Archivo','Arial Black',sans-serif;--body:'Inter',-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
+html,body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+#net{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.55}
+.wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:36px max(18px,env(safe-area-inset-right)) 80px max(18px,env(safe-area-inset-left))}
+.k{font:700 12px var(--mono);letter-spacing:.24em;color:var(--cyan)}
+h1{font:900 clamp(56px,16vw,110px)/.85 var(--display);letter-spacing:-.04em;text-transform:uppercase;margin-top:12px}
+h1 em{font-style:normal;color:var(--cyan)}
+.lead{color:var(--ink2);margin-top:16px;max-width:52ch;font-size:17px}
+.stats{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.stat{background:color-mix(in srgb,var(--card) 85%,transparent);border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:120px}
+.stat b{display:block;font:900 28px var(--display)}
+.stat span{font:700 10px var(--mono);letter-spacing:.14em;color:var(--ink3)}
+.card{background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:22px;backdrop-filter:blur(6px)}
+.card h2{font:900 26px var(--display);text-transform:uppercase;letter-spacing:-.01em}
+.card p{color:var(--ink2);margin-top:6px;font-size:15px}
+input{font:inherit;color:var(--ink);background:#0A0E12;border:1px solid var(--line);border-radius:12px;padding:13px 14px;width:100%;outline:none;margin-top:12px}
+input:focus{border-color:var(--cyan)}
+.btn{display:inline-block;width:100%;margin-top:12px;min-height:52px;border:0;border-radius:26px;background:var(--cyan);color:#04201D;font:800 17px var(--body);cursor:pointer;text-align:center;text-decoration:none;line-height:52px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.err{color:var(--red);font-size:14px;margin-top:8px;min-height:18px}
+.live{display:flex;align-items:center;gap:10px;font:700 13px var(--mono);color:var(--cyan)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 0 var(--cyan);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(51,214,198,.6)}100%{box-shadow:0 0 0 14px rgba(51,214,198,0)}}
+.board{margin-top:12px;display:grid;gap:6px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;background:#0A0E12;border:1px solid var(--line);color:inherit;text-decoration:none}
+.row .pl{font:900 18px var(--display);width:34px;text-align:right;color:var(--ink3)}
+.row:nth-child(-n+3) .pl{color:var(--gold)}
+.row .nm{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .rk{font:700 11px var(--mono);color:var(--ink2)}
+.row .pt{font:700 13px var(--mono);color:var(--cyan);min-width:60px;text-align:right}
+.on{width:8px;height:8px;border-radius:50%;background:var(--cyan);flex:none}
+.off{background:var(--line)}
+/* profile */
+.trophy{text-align:center;padding:30px 20px}
+.trophy .rank{display:inline-block;font:700 12px var(--mono);letter-spacing:.2em;color:#04201D;background:var(--gold);border-radius:20px;padding:6px 14px}
+.trophy .nm{font:900 clamp(44px,13vw,84px)/.9 var(--display);text-transform:uppercase;margin-top:16px;word-break:break-word}
+.trophy .since{color:var(--ink2);margin-top:10px;font-size:17px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:22px}
+.big div{background:#0A0E12;border:1px solid var(--line);border-radius:14px;padding:14px 6px}
+.big b{display:block;font:900 30px var(--display);color:var(--cyan)}
+.big span{font:700 9px var(--mono);letter-spacing:.12em;color:var(--ink3)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px}
+.badges span{font:700 12px var(--body);border:1px solid var(--gold);color:var(--gold);border-radius:20px;padding:5px 12px}
+.note{color:var(--ink3);font-size:13px;margin-top:14px;line-height:1.5}
+footer{margin-top:30px;color:var(--ink3);font-size:13px}
+footer a{color:var(--ink2)}
+</style>
+</head>
+<body>
+<canvas id="net" aria-hidden="true"></canvas>
+<div class="wrap" id="home">
+  <div class="k">ARC MESH · OFFENES NETZ</div>
+  <h1>Sei ein<br><em>Node.</em></h1>
+  <p class="lead">Ein Netz aus den Geräten, die wir schon haben. Keine neue Hardware. Wer sein Gerät mitlaufen lässt, sammelt Credibility – und bekommt ein öffentliches Profil, das zeigt, wie lange er schon dabei ist.</p>
+  <div class="stats"><div class="stat"><b id="sTotal">–</b><span>NODES</span></div><div class="stat"><b id="sOnline">–</b><span>JETZT ONLINE</span></div></div>
+
+  <section class="card" id="joinCard">
+    <h2>Mitmachen</h2>
+    <p>Wähl einen Node-Namen. Dein Gerät macht sich selbst einen Schlüssel; der erste Beitritt reserviert den Namen für dieses Gerät.</p>
+    <form id="jf"><input id="jn" placeholder="node-name (3–24 Zeichen, a–z, 0–9, - _)" autocapitalize="none" autocomplete="off" required>
+    <button class="btn">Node starten</button><div class="err" id="je"></div></form>
+  </section>
+
+  <section class="card" id="meCard" hidden>
+    <div class="live"><span class="dot"></span><span id="meLive">NODE AKTIV</span></div>
+    <h2 id="meName" style="margin-top:10px"></h2>
+    <p>Solange diese Seite offen ist, zählt jede Stunde online als 1 Credibility-Punkt. Am Mac oder Tablet am Strom einfach offen lassen.</p>
+    <a class="btn" id="meLink" href="#">Mein öffentliches Profil →</a>
+    <button class="btn ghost" id="share">Profil teilen</button>
+  </section>
+
+  <section class="card">
+    <h2>Leaderboard</h2>
+    <div class="board" id="board"><p class="note">Lädt …</p></div>
+  </section>
+  <p class="note">Credibility-Punkte sind ein Ranking, kein Geld, und nicht übertragbar. Ob sie später bei Partnern einlösbar werden, wird separat geregelt. Inhalte, Standort oder private Daten werden nie gezeigt – nur dein Beitrag.</p>
+  <footer>architect-dna.ch · <a href="/werkschau">wer baut das</a></footer>
+</div>
+
+<div class="wrap" id="prof" hidden>
+  <div class="k"><a href="/mesh" style="color:inherit;text-decoration:none">← ARC MESH</a></div>
+  <section class="card trophy" id="trophy"><p class="note">Lädt …</p></section>
+  <a class="btn" href="/mesh" style="margin-top:18px">Selbst ein Node werden →</a>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const API = '/api/mesh';
+const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const fmtD = t => new Date(t).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/* ---------- live network canvas ---------- */
+(() => {
+  const c = $('net'), x = c.getContext('2d'); let W, H, P = [];
+  const fit = () => { W = c.width = innerWidth * devicePixelRatio; H = c.height = innerHeight * devicePixelRatio; P = Array.from({ length: Math.round(W * H / 26000 / devicePixelRatio) }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25 })); };
+  fit(); addEventListener('resize', fit);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (function f() {
+    x.clearRect(0, 0, W, H); const R = 150 * devicePixelRatio;
+    for (const p of P) { if (!reduce) { p.x += p.vx; p.y += p.vy; } if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; }
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const d = Math.hypot(P[i].x - P[j].x, P[i].y - P[j].y); if (d < R) { x.strokeStyle = `rgba(51,214,198,${(1 - d / R) * .35})`; x.lineWidth = devicePixelRatio; x.beginPath(); x.moveTo(P[i].x, P[i].y); x.lineTo(P[j].x, P[j].y); x.stroke(); } }
+    x.fillStyle = 'rgba(51,214,198,.9)'; for (const p of P) { x.beginPath(); x.arc(p.x, p.y, 2 * devicePixelRatio, 0, 7); x.fill(); }
+    if (!reduce) requestAnimationFrame(f);
+  })();
+})();
+
+/* ---------- profile page: /mesh/<name> ---------- */
+const m = location.pathname.match(/^\/mesh\/([a-z0-9_-]{3,24})\/?$/i);
+if (m) {
+  $('home').hidden = true; $('prof').hidden = false;
+  fetch(API + '?n=' + m[1].toLowerCase()).then(r => r.ok ? r.json() : null).then(p => {
+    const t = $('trophy'); t.textContent = '';
+    if (!p) { t.innerHTML = '<p class="note">Diesen Node gibt es (noch) nicht.</p>'; return; }
+    document.title = p.name + ' · ARC Mesh';
+    t.innerHTML = `<span class="rank"></span><div class="nm"></div><div class="since"></div><div class="big"><div><b id="a"></b><span>TAGE DABEI</span></div><div><b id="b"></b><span>CREDIBILITY</span></div><div><b id="c"></b><span>TAGE ONLINE</span></div></div><div class="badges"></div><p class="note"></p>`;
+    t.querySelector('.rank').textContent = p.rank.toUpperCase();
+    t.querySelector('.nm').textContent = p.name;
+    t.querySelector('.since').textContent = 'In ARC Mesh seit ' + fmtD(p.joined) + (p.online ? ' · gerade online' : '');
+    t.querySelector('#a').textContent = p.daysIn; t.querySelector('#b').textContent = p.points; t.querySelector('#c').textContent = p.onlineDays;
+    const bd = t.querySelector('.badges'); (p.badges.length ? p.badges : ['Gerade beigetreten']).forEach(x => { const s = document.createElement('span'); s.textContent = x; bd.append(s); });
+    t.querySelector('.note').textContent = 'Geräte: ' + (p.devices.join(', ') || '–');
+  });
+} else {
+  board();
+  const me = ls.get('mesh:name'), key = ls.get('mesh:key');
+  if (me && key) runNode(me, key);
+}
+
+function board() {
+  fetch(API).then(r => r.ok ? r.json() : null).then(d => {
+    const b = $('board'); b.textContent = '';
+    if (!d) { b.innerHTML = '<p class="note">Noch keine Nodes.</p>'; return; }
+    $('sTotal').textContent = d.total; $('sOnline').textContent = d.online;
+    if (!d.nodes.length) { b.innerHTML = '<p class="note">Sei der erste Node.</p>'; return; }
+    d.nodes.forEach(n => {
+      const a = document.createElement('a'); a.className = 'row'; a.href = '/mesh/' + n.name;
+      a.innerHTML = '<span class="pl"></span><span class="on"></span><span class="nm"></span><span class="rk"></span><span class="pt"></span>';
+      a.querySelector('.pl').textContent = n.place; a.querySelector('.on').classList.toggle('off', !n.online);
+      a.querySelector('.nm').textContent = n.name; a.querySelector('.rk').textContent = n.rank.toUpperCase(); a.querySelector('.pt').textContent = n.points + ' CP';
+      b.append(a);
+    });
+  }).catch(() => {});
+}
+
+/* ---------- join + run a node in this browser ---------- */
+$('jf').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('jn').value.trim().toLowerCase();
+  if (!/^[a-z0-9_-]{3,24}$/.test(name)) { $('je').textContent = 'Name: 3–24 Zeichen, a–z, 0–9, - und _.'; return; }
+  let key = ls.get('mesh:key');
+  if (!key) { key = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join(''); ls.set('mesh:key', key); }
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'join', name, key }) }).catch(() => null);
+  if (!r || !r.ok) { $('je').textContent = r && r.status === 403 ? 'Dieser Name ist schon vergeben.' : 'Hat nicht geklappt. Nochmals?'; return; }
+  ls.set('mesh:name', name);
+  runNode(name, key);
+};
+
+function runNode(name, key) {
+  $('joinCard').hidden = true; $('meCard').hidden = false;
+  $('meName').textContent = name; $('meLink').href = '/mesh/' + name;
+  const dev = /Macintosh/.test(navigator.userAgent) ? 'mac' : /Android/.test(navigator.userAgent) ? (/Mobile/.test(navigator.userAgent) ? 'android' : 'tablet') : /iPhone|iPad/.test(navigator.userAgent) ? 'ios' : /Windows|Linux/.test(navigator.userAgent) ? 'pc' : 'web';
+  const beat = () => fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'beat', name, key, dev }) })
+    .then(r => { $('meLive').textContent = r.ok ? 'NODE AKTIV · ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) : 'NODE OFFLINE'; }).catch(() => { $('meLive').textContent = 'NODE OFFLINE'; });
+  beat(); setInterval(beat, 10 * 60 * 1000);
+  try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
+  $('share').onclick = async () => { const url = location.origin + '/mesh/' + name; try { await navigator.share({ title: 'Mein ARC-Mesh-Node', url }); } catch (e) { try { await navigator.clipboard.writeText(url); $('share').textContent = '✓ Link kopiert'; } catch (e2) {} } };
+}
+</script>
+</body>
+</html>
