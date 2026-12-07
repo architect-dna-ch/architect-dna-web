@@ -17,7 +17,7 @@ header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88
 .k{font:700 11px var(--mono);letter-spacing:.2em;color:var(--red)}
 h1{font-size:20px;letter-spacing:-.03em;margin-right:auto}
 button{font:600 13px var(--mono);letter-spacing:.06em;color:var(--red);background:none;border:1px solid var(--line);border-radius:20px;padding:8px 14px;cursor:pointer}
-main{max-width:1100px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left)) 120px}
+main{max-width:1100px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left)) 340px}
 .row{display:flex;align-items:center;gap:12px;border-bottom:1px dashed var(--line);padding:6px 0}
 .n{font:600 12px var(--mono);color:var(--ink3);width:28px;flex:none;text-align:right}
 math-field{flex:1;min-width:0;font-size:30px;background:transparent;color:var(--ink);border:0;outline:none;--caret-color:var(--red);--selection-background-color:color-mix(in srgb,var(--red) 22%,transparent);--contains-highlight-background-color:transparent}
@@ -28,7 +28,7 @@ math-field::part(virtual-keyboard-toggle),math-field::part(menu-toggle){display:
 </head>
 <body>
 <header><span class="k">— ARC</span><h1>Math Pad</h1>
-  <button id="add">+ ZEILE</button><button id="copy">KOPIEREN</button><button id="clear">LEEREN</button></header>
+  <button id="kb">⌨ TASTATUR</button><button id="add">+ ZEILE</button><button id="copy">KOPIEREN</button><button id="clear">LEEREN</button></header>
 <main>
   <div id="lines"></div>
   <div class="help">
@@ -55,7 +55,7 @@ function addLine(value = '', after = null, focus = true) {
   const row = document.createElement('div'); row.className = 'row';
   const n = document.createElement('span'); n.className = 'n';
   const f = document.createElement('math-field');
-  f.setAttribute('math-virtual-keyboard-policy', 'manual');   // the tablet's keyboard, not the on-screen one
+  f.setAttribute('math-virtual-keyboard-policy', 'auto');     // on-screen maths keyboard on touch; a hardware keyboard types straight in
   f.setAttribute('smart-fence', 'on');
   row.append(n, f);
   after ? after.after(row) : box.append(row);
@@ -77,6 +77,8 @@ function addLine(value = '', after = null, focus = true) {
 }
 
 load().forEach((v, i, a) => addLine(v, null, i === a.length - 1));
+document.getElementById('kb').onpointerdown = e => e.preventDefault();   // keep the cursor in the line
+document.getElementById('kb').onclick = () => { const v = window.mathVirtualKeyboard; if (!v) return; if (v.visible) v.hide(); else { (document.activeElement && document.activeElement.tagName === 'MATH-FIELD' ? document.activeElement : box.querySelector('math-field')).focus(); v.show(); } };
 document.getElementById('add').onclick = () => { addLine('', box.lastElementChild); save(); };
 document.getElementById('clear').onclick = e => {
   const b = e.currentTarget;
