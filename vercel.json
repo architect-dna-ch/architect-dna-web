@@ -86,6 +86,10 @@
       "destination": "/api/arc?fn=lens"
     },
     {
+      "source": "/api/board",
+      "destination": "/api/arc?fn=board"
+    },
+    {
       "source": "/api/portfolio",
       "destination": "/api/arc?fn=portfolio"
     },
