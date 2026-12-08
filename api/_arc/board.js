@@ -39,6 +39,20 @@ Pro Fehler: «y» der Zeile und die kurze Korrektur (max. 10 Wörter), z. B. "ri
 JSON: {"items":[{"y":0.3,"text":"…"}]}`,
     max: 600,
   },
+  pruefen: {
+    task: `Aufgabe: Das Bild zeigt ein Arbeitsblatt oder eine Übung mit den Antworten der lernenden Person (angekreuzte Kästchen, handgeschriebene Wörter in Lücken, Rechnungen, Notizen). Das Blatt kann im Bild gedreht sein.
+Lies zuerst die Aufgabenstellung. Prüfe dann JEDE Antwort der Person streng, aber fair. Zähle auch leere Lücken als Antwort (ok:false).
+Pro Antwort:
+- "nr": Aufgabennummer, z. B. "1.3" (Übung 1, Nr. 3)
+- "x","y": Mitte der Antwort der Person im Bild, als Anteil von 0 bis 1 (x von links, y von oben, so wie das Bild vorliegt)
+- "ok": true oder false
+- "answer": was die Person geschrieben oder angekreuzt hat ("" wenn leer)
+- "fix": die richtige Lösung (nur wenn falsch)
+- "why": warum, höchstens 10 Wörter, so dass man die Regel versteht (nur wenn falsch)
+Höchstens 40 Einträge, in der Reihenfolge des Blatts.
+JSON: {"items":[{"nr":"1.1","x":0.3,"y":0.2,"ok":true,"answer":"des"}],"summary":"ein ehrlicher Satz: was sitzt, was üben"}`,
+    max: 3000,
+  },
   mathe: {
     task: `Aufgabe: Im Bild steht eine handgeschriebene Rechnung oder Gleichung, die mit «=» endet.
 Berechne das Ergebnis exakt. Brüche gekürzt, Dezimalzahlen mit Punkt, höchstens 6 Nachkommastellen, Einheiten übernehmen.
@@ -63,6 +77,15 @@ function clean(mode, o) {
     };
   }
   if (mode === 'zusammenfassung') return { title: clip(o.title, 60), points: arr(o.points, 5).map(p => clip(p, 120)).filter(Boolean) };
+  if (mode === 'pruefen') {
+    return {
+      summary: clip(o.summary, 220),
+      items: arr(o.items, 40).map(i => ({
+        nr: clip(i && i.nr, 10), x: num(i && i.x), y: num(i && i.y), ok: !!(i && (i.ok === true || i.ok === 'true')),
+        answer: clip(i && i.answer, 40), fix: clip(i && i.fix, 60), why: clip(i && i.why, 100),
+      })),
+    };
+  }
   if (mode === 'mathe') return { expr: clip(o.expr, 120), result: clip(o.result, 40) };
   return { items: arr(o.items, 5).map(i => ({ y: num(i && i.y), text: clip(i && i.text, 100) })).filter(i => i.text) };
 }
