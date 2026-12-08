@@ -93,6 +93,10 @@
       "source": "/api/words",
       "destination": "/api/arc?fn=words"
     },
+{
+      "source": "/api/ketchup",
+      "destination": "/api/arc?fn=ketchup"
+    },
     {
       "source": "/api/portfolio",
       "destination": "/api/arc?fn=portfolio"

@@ -17,8 +17,9 @@ import mesh from './_arc/mesh.js';
 import bits from './_arc/bits.js';
 import board from './_arc/board.js';
 import words from './_arc/words.js';
+import ketchup from './_arc/ketchup.js';
 
-const HANDLERS = { konnekt, cal, crowd, tag, lens, portfolio, stats, pulse, voice, launch, cloud, mesh, bits, board, words };
+const HANDLERS = { konnekt, cal, crowd, tag, lens, portfolio, stats, pulse, voice, launch, cloud, mesh, bits, board, words, ketchup };
 
 export default async function handler(req, res) {
   const fn = String((req.query && req.query.fn) || '');
