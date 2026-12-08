@@ -1,7 +1,8 @@
 // ARC Ketchup ("catch up") — photo of the board mid-lesson → what the teacher is explaining, in
 // plain words, plus good questions to ask right now in the lesson's language. A follow-up mode
 // answers one question about the same photo. Groq vision model, same key as /api/lens. Nothing stored.
-const MODEL = process.env.GROQ_VISION_MODEL || 'meta-llama/llama-4-scout-17b-16e-instruct';
+import { chat } from './_vision.js';
+
 const MAX_IMAGE_CHARS = 6_000_000;
 const IMAGE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 
@@ -83,30 +84,13 @@ export default async function handler(req, res) {
     { role: 'system', content: CONTEXT + '\n\n' + spec.task },
     { role: 'user', content: [{ type: 'text', text }, { type: 'image_url', image_url: { url: image } }] },
   ];
-  const ask = async json => {
-    const body = { model: MODEL, messages, max_tokens: spec.max, temperature: 0.2 };
-    if (json) body.response_format = { type: 'json_object' };
-    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    const data = await r.json().catch(() => ({}));
-    return { ok: r.ok, status: r.status, data };
-  };
-
   try {
-    let r = await ask(true);
-    if (!r.ok && r.status === 400) r = await ask(false);
-    if (!r.ok) {
-      const msg = (r.data && r.data.error && r.data.error.message) || `HTTP ${r.status}`;
-      return res.status(502).json({ error: 'model unavailable', detail: clip(msg, 200) });
-    }
-    const out = r.data.choices && r.data.choices[0] && r.data.choices[0].message && r.data.choices[0].message.content;
-    const o = parseJson(out);
+    const r = await chat(apiKey, { messages, max_tokens: spec.max, temperature: 0.2 });
+    if (!r.ok) return res.status(502).json({ error: 'vision model unavailable', detail: r.detail });
+    const o = parseJson(r.text);
     if (!o) return res.status(502).json({ error: 'no JSON from model' });
     return res.status(200).json(clean(mode, o));
   } catch (e) {
-    return res.status(502).json({ error: 'model unreachable' });
+    return res.status(502).json({ error: 'vision model unreachable', detail: String(e && e.message || e).slice(0, 200) });
   }
 }
