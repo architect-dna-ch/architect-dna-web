@@ -12,13 +12,17 @@ const VISION_HINT = /(vision|llama-4|scout|maverick|-vl|vl-|gemma-3|pixtral|qwen
 let working = null;        // the model that answered last, reused while this function instance lives
 
 const modelGone = (status, msg) =>
-  status === 404 || /decommission|deprecat|does not exist|not found|model_not_found|no longer supported|not support(ed)? (image|vision)|image input/i.test(msg || '');
+  status === 404 || /decommission|deprecat|does not exist|not found|model_not_found|no longer supported|not support|image|vision|multimodal|content must be a string|messages\.\d+\.content/i.test(msg || '');
 
+const NOT_CHAT = /(whisper|tts|guard|distil|playai|orpheus|embed|compound|prompt-guard|safeguard)/i;
+
+/** Groq's current models: likely-vision names first, then any other chat model (each refusal is quick). */
 async function listVisionModels(apiKey) {
   try {
     const r = await fetch(`${BASE}/models`, { headers: { Authorization: `Bearer ${apiKey}` } });
     const j = await r.json();
-    return (j.data || []).map(m => m.id).filter(id => VISION_HINT.test(id));
+    const ids = (j.data || []).filter(m => m.active !== false).map(m => m.id).filter(id => !NOT_CHAT.test(id));
+    return [...ids.filter(id => VISION_HINT.test(id)), ...ids.filter(id => !VISION_HINT.test(id))].slice(0, 12);
   } catch (e) {
     return [];
   }
