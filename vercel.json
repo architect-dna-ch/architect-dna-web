@@ -89,6 +89,10 @@
       "source": "/api/board",
       "destination": "/api/arc?fn=board"
     },
+{
+      "source": "/api/words",
+      "destination": "/api/arc?fn=words"
+    },
     {
       "source": "/api/portfolio",
       "destination": "/api/arc?fn=portfolio"
