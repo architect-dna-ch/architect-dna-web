@@ -182,16 +182,6 @@
       "has": [
         {
           "type": "host",
-          "value": "cv.architect-dna.ch"
-        }
-      ],
-      "destination": "/cv/index.html"
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
           "value": "clyedo.architect-dna.ch"
         }
       ],

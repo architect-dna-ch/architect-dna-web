@@ -9,7 +9,7 @@ Each subfolder is a self-contained project/concept (game, tool, app landing page
 ```
 vercel --prod
 ```
-Always run from the repo root (`/Users/besonnet.kl2/archive/architect-dna-web`), not from a
+Always run from the repo root, not from a
 subfolder — deploying from a project subfolder deploys only that subfolder, not the site.
 
 ## Structure

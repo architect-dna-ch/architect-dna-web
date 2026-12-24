@@ -1,4 +1,4 @@
-const { chromium } = require('/Users/besonnet.kl2/.npm/_npx/e41f203b7505f1fb/node_modules/playwright-core');
+const { chromium } = require('playwright-core');
 const path = require('path');
 (async () => {
   const browser = await chromium.launch();
